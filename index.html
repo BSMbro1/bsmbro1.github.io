@@ -252,6 +252,30 @@ h1{
  border-radius:20px;transition:width .35s ease;
 }
 
+
+/* COMMUNITY POLLS */
+.poll-card{max-width:760px;margin:0 auto}
+.poll-question{font-size:1.35rem;font-weight:850;margin:0 0 8px}
+.poll-subtitle{color:var(--muted);margin:0 0 22px}
+.poll-options{display:grid;gap:11px;margin:20px 0}
+.poll-option{
+ display:flex;align-items:center;gap:12px;width:100%;
+ padding:14px 16px;border:1px solid var(--border);
+ border-radius:13px;background:#0b172b;color:var(--text);
+ text-align:left;font:inherit;font-weight:750;cursor:pointer;
+ transition:.2s;
+}
+.poll-option:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.poll-option:disabled{cursor:default;transform:none}
+.poll-option.selected{border-color:var(--cyan);background:#10304a}
+.poll-option .poll-emoji{font-size:1.35rem}
+.poll-results{display:grid;gap:12px;margin:22px 0}
+.poll-result-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:.92rem}
+.poll-result-track{height:12px;background:#263957;border-radius:20px;overflow:hidden}
+.poll-result-fill{height:100%;width:0;background:linear-gradient(90deg,#087bc0,#00e5ff);border-radius:20px;transition:width .5s}
+.poll-status{min-height:28px;color:var(--cyan);font-weight:750;margin-top:12px}
+.poll-footnote{font-size:.82rem;color:var(--muted);line-height:1.6}
+
 footer{
  text-align:center;padding:30px 15px;
  border-top:1px solid var(--border);
@@ -287,6 +311,7 @@ footer{
    <a href="#gallery">Gallery</a>
    <a href="#friends">Friends</a>
    <a href="#facts">Facts</a>
+   <a href="#polls">Polls 📊</a>
    <a href="#rate">Rate Here ⭐</a>
    <a href="#hello">Contact</a>
   </nav>
@@ -491,6 +516,29 @@ footer{
   <div class="fact"><strong>01</strong><p>Curiosity is always switched on.</p></div>
   <div class="fact"><strong>02</strong><p>There is probably a random project in progress.</p></div>
   <div class="fact"><strong>03</strong><p>Small ideas can become big adventures.</p></div>
+ </div>
+</section>
+
+<section id="polls">
+ <h2 class="section-title">Community <span>Polls</span> 📊</h2>
+ <div class="panel poll-card">
+  <div class="eyebrow">THIS WEEK'S COMMUNITY QUESTION</div>
+  <h3 class="poll-question">What's your favourite part of Banadesh?</h3>
+  <p class="poll-subtitle">Cast your vote and see what the community thinks.</p>
+  <div class="poll-options" id="pollOptions">
+   <button class="poll-option" type="button" data-option="Space"><span class="poll-emoji">🚀</span> Space</button>
+   <button class="poll-option" type="button" data-option="Chess"><span class="poll-emoji">♟️</span> Chess</button>
+   <button class="poll-option" type="button" data-option="Technology"><span class="poll-emoji">💻</span> Technology</button>
+   <button class="poll-option" type="button" data-option="Gallery"><span class="poll-emoji">📸</span> Gallery</button>
+   <button class="poll-option" type="button" data-option="Friends"><span class="poll-emoji">👥</span> Friends</button>
+  </div>
+  <div class="actions">
+   <button class="btn primary" id="submitPollVote" type="button" disabled>Submit Vote</button>
+   <button class="btn secondary" id="refreshPollResults" type="button">Refresh Results ↻</button>
+  </div>
+  <p class="poll-status" id="pollStatus" role="status" aria-live="polite">Poll setup is nearly ready.</p>
+  <div class="poll-results" id="pollResults" aria-live="polite"></div>
+  <p class="poll-footnote">Votes are anonymous. This poll limits repeat votes using a browser-generated ID; it cannot guarantee one vote per person or prevent someone using another browser/device.</p>
  </div>
 </section>
 
@@ -899,6 +947,155 @@ async function submitRating() {
 }
 
 submitRatingButton.addEventListener("click", submitRating);
+
+
+/* ======================================
+   COMMUNITY POLL
+   Add the new Poll Apps Script Web App URL below after setup.
+====================================== */
+const POLL_API = "POLL_ENDPOINT_NOT_CONFIGURED";
+const POLL_KEY = "banadeshFavouritePart2026";
+const POLL_OPTIONS = ["Space", "Chess", "Technology", "Gallery", "Friends"];
+let selectedPollOption = "";
+let pollBusy = false;
+
+const pollOptionButtons = document.querySelectorAll(".poll-option");
+const submitPollVoteButton = document.getElementById("submitPollVote");
+const pollStatus = document.getElementById("pollStatus");
+const pollResults = document.getElementById("pollResults");
+
+function getPollVisitorId() {
+ const key = "banadeshAnonymousPollId";
+ try {
+  let id = localStorage.getItem(key);
+  if (!id) {
+   id = (window.crypto && typeof window.crypto.randomUUID === "function")
+    ? window.crypto.randomUUID()
+    : "v-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+   localStorage.setItem(key, id);
+  }
+  return id;
+ } catch (_) {
+  return "v-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+ }
+}
+
+function selectPollOption(option) {
+ if (!POLL_OPTIONS.includes(option) || pollBusy) return;
+ selectedPollOption = option;
+ pollOptionButtons.forEach((button) => {
+  button.classList.toggle("selected", button.dataset.option === option);
+  button.setAttribute("aria-pressed", button.dataset.option === option ? "true" : "false");
+ });
+ submitPollVoteButton.disabled = false;
+ pollStatus.textContent = "Selected: " + option + ". Submit your vote when ready.";
+}
+
+pollOptionButtons.forEach((button) => {
+ button.addEventListener("click", () => selectPollOption(button.dataset.option));
+});
+
+function renderPollResults(data) {
+ if (!data || data.success !== true || !data.counts) {
+  pollStatus.textContent = "Couldn't load poll results yet. Please try again later.";
+  return;
+ }
+ const total = Number(data.total) || 0;
+ pollResults.replaceChildren();
+ POLL_OPTIONS.forEach((option) => {
+  const count = Number(data.counts[option]) || 0;
+  const pct = total ? Math.round((count / total) * 100) : 0;
+  const wrap = document.createElement("div");
+  const head = document.createElement("div");
+  head.className = "poll-result-head";
+  const name = document.createElement("strong");
+  name.textContent = option;
+  const tally = document.createElement("span");
+  tally.textContent = count + " vote" + (count === 1 ? "" : "s") + " · " + pct + "%";
+  head.append(name, tally);
+  const track = document.createElement("div");
+  track.className = "poll-result-track";
+  const fill = document.createElement("div");
+  fill.className = "poll-result-fill";
+  fill.style.width = pct + "%";
+  track.appendChild(fill);
+  wrap.append(head, track);
+  pollResults.appendChild(wrap);
+ });
+ pollStatus.textContent = total + (total === 1 ? " community vote recorded." : " community votes recorded.");
+}
+
+function loadPollResults() {
+ if (POLL_API === "POLL_ENDPOINT_NOT_CONFIGURED") {
+  pollStatus.textContent = "Poll is designed! One final setup step is needed to turn on shared voting.";
+  return;
+ }
+ const callback = "banadeshPoll_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+ const script = document.createElement("script");
+ let done = false;
+ const timeout = setTimeout(() => {
+  cleanup();
+  pollStatus.textContent = "Poll results are taking too long to load. Try refreshing.";
+ }, 12000);
+ function cleanup() {
+  if (done) return;
+  done = true;
+  clearTimeout(timeout);
+  delete window[callback];
+  script.remove();
+ }
+ window[callback] = (data) => {
+  cleanup();
+  renderPollResults(data);
+ };
+ script.onerror = () => {
+  cleanup();
+  pollStatus.textContent = "Couldn't connect to the poll server.";
+ };
+ script.src = POLL_API + "?action=results&poll=" + encodeURIComponent(POLL_KEY)
+  + "&callback=" + encodeURIComponent(callback) + "&_=" + Date.now();
+ document.head.appendChild(script);
+}
+
+async function submitPollVote() {
+ if (pollBusy || !POLL_OPTIONS.includes(selectedPollOption)) return;
+ if (POLL_API === "POLL_ENDPOINT_NOT_CONFIGURED") {
+  pollStatus.textContent = "Shared voting will activate after the poll database is connected.";
+  return;
+ }
+ if (localStorage.getItem("banadeshPollVoted_" + POLL_KEY)) {
+  pollStatus.textContent = "This browser has already voted in this poll.";
+  return;
+ }
+ pollBusy = true;
+ submitPollVoteButton.disabled = true;
+ pollOptionButtons.forEach((button) => button.disabled = true);
+ pollStatus.textContent = "Submitting your vote...";
+ try {
+  await fetch(POLL_API, {
+   method: "POST",
+   mode: "no-cors",
+   headers: {"Content-Type":"text/plain;charset=UTF-8"},
+   body: JSON.stringify({
+    action:"vote", poll:POLL_KEY, option:selectedPollOption,
+    voterId:getPollVisitorId()
+   })
+  });
+  localStorage.setItem("banadeshPollVoted_" + POLL_KEY, "yes");
+  pollStatus.textContent = "Vote sent! Refreshing shared results...";
+  setTimeout(loadPollResults, 1800);
+ } catch (error) {
+  pollStatus.textContent = "Couldn't send your vote. Check your connection and try again.";
+  submitPollVoteButton.disabled = false;
+  pollOptionButtons.forEach((button) => button.disabled = false);
+ } finally {
+  pollBusy = false;
+ }
+}
+
+submitPollVoteButton.addEventListener("click", submitPollVote);
+document.getElementById("refreshPollResults").addEventListener("click", loadPollResults);
+loadPollResults();
 
 // Load community statistics as soon as the page opens.
 updateReviewRequirement();
