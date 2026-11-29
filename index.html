@@ -596,10 +596,8 @@ document.getElementById("surpriseBtn").addEventListener("click", () => {
   surprises[Math.floor(Math.random() * surprises.length)];
 });
 
-document.getElementById("helloBtn").addEventListener("click", () => {
- document.getElementById("helloResult").textContent =
-  "Hello received! Hope your day is awesome. ⚡";
-});
+// The old helloBtn/helloResult handler referenced elements that do not
+// exist on this page. Contact is handled by the separate contact page.
 
 document.getElementById("topBtn").addEventListener("click", () => {
  window.scrollTo({ top: 0, behavior: "smooth" });
