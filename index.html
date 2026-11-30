@@ -281,6 +281,13 @@ h1{
 .poll-result-fill{height:100%;width:0;background:linear-gradient(90deg,#087bc0,#00e5ff);border-radius:20px;transition:width .5s}
 .poll-status{min-height:28px;color:var(--cyan);font-weight:750;margin-top:12px}
 .poll-footnote{font-size:.82rem;color:var(--muted);line-height:1.6}
+.poll-archive{margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.poll-archive-list{display:grid;gap:14px;margin-top:14px}
+.poll-archive-item{padding:16px;border:1px solid var(--border);border-radius:14px;background:#0b172b}
+.poll-archive-item h4{margin:0 0 6px;color:var(--cyan)}
+.poll-archive-item p{margin:0 0 12px;color:var(--muted);line-height:1.5}
+.poll-archive-item .poll-result-head{font-size:.84rem}
+.poll-archive-toggle{margin-top:10px}
 
 footer{
  text-align:center;padding:30px 15px;
@@ -553,6 +560,14 @@ footer{
   <p class="poll-status" id="pollStatus" role="status" aria-live="polite">Poll setup is nearly ready.</p>
   <div class="poll-results" id="pollResults" aria-live="polite"></div>
   <p class="poll-footnote">Votes are anonymous. This poll limits repeat votes using a browser-generated ID; it cannot guarantee one vote per person or prevent someone using another browser/device.</p>
+  <div class="poll-archive">
+   <h3>🗃️ Previous Community Polls</h3>
+   <p class="poll-footnote">Explore questions from earlier weeks and see how the community voted.</p>
+   <button class="btn secondary poll-archive-toggle" id="togglePollArchive" type="button" aria-expanded="false">Show previous polls</button>
+   <div class="poll-archive-list" id="pollArchiveList" hidden>
+    <p class="poll-footnote" id="pollArchiveStatus">Loading previous poll results...</p>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -1146,6 +1161,116 @@ async function submitPollVote() {
 submitPollVoteButton.addEventListener("click",submitPollVote);
 document.getElementById("refreshPollResults").addEventListener("click",loadPollResults);
 loadPollResults();
+
+/* ======================================
+   COMMUNITY POLL ARCHIVE
+   Loads the previous four weeks (read-only).
+====================================== */
+const archiveToggle = document.getElementById("togglePollArchive");
+const archiveList = document.getElementById("pollArchiveList");
+const archiveStatus = document.getElementById("pollArchiveStatus");
+let archiveLoaded = false;
+
+function getPastPollInfo(weeksAgo) {
+ const currentMonday = new Date(weeklyPollInfo.monday + "T00:00:00Z");
+ currentMonday.setUTCDate(currentMonday.getUTCDate() - (7 * weeksAgo));
+ const monday = currentMonday.toISOString().slice(0,10);
+ const currentWeekNumber = Math.floor(
+  (Date.UTC(currentMonday.getUTCFullYear(),currentMonday.getUTCMonth(),currentMonday.getUTCDate()) - Date.UTC(2026,10,30)) / 604800000
+ );
+ const index = ((currentWeekNumber % WEEKLY_POLLS.length) + WEEKLY_POLLS.length) % WEEKLY_POLLS.length;
+ return {
+  pollId:"banadeshWeekly"+monday.replaceAll("-",""),
+  monday,
+  poll:WEEKLY_POLLS[index]
+ };
+}
+
+function loadArchivePoll(info) {
+ return new Promise(resolve => {
+  const callback = "banadeshArchive_" + Date.now() + "_" + Math.floor(Math.random()*1000000);
+  const script = document.createElement("script");
+  let done = false;
+  const timeout = setTimeout(() => finish(null), 10000);
+  function finish(data) {
+   if (done) return;
+   done = true;
+   clearTimeout(timeout);
+   delete window[callback];
+   script.remove();
+   resolve(data);
+  }
+  window[callback] = data => finish(data);
+  script.onerror = () => finish(null);
+  script.src = POLL_API + "?action=results&poll=" + encodeURIComponent(info.pollId)
+   + "&callback=" + encodeURIComponent(callback) + "&_=" + Date.now();
+  document.head.appendChild(script);
+ });
+}
+
+function renderArchiveItem(info,data) {
+ const card = document.createElement("article");
+ card.className = "poll-archive-item";
+ const heading = document.createElement("h4");
+ heading.textContent = "Week of " + info.monday;
+ const question = document.createElement("p");
+ question.textContent = info.poll.question;
+ card.append(heading,question);
+ if (!data || data.success !== true || !data.counts) {
+  const unavailable = document.createElement("p");
+  unavailable.textContent = "Results are currently unavailable.";
+  card.appendChild(unavailable);
+  return card;
+ }
+ const total = Number(data.total) || 0;
+ const results = document.createElement("div");
+ results.className = "poll-results";
+ info.poll.options.forEach(([option]) => {
+  const count = Number(data.counts[option]) || 0;
+  const pct = total ? Math.round(count / total * 100) : 0;
+  const row = document.createElement("div");
+  const head = document.createElement("div");
+  head.className = "poll-result-head";
+  const name = document.createElement("strong");
+  name.textContent = option;
+  const tally = document.createElement("span");
+  tally.textContent = count + " · " + pct + "%";
+  head.append(name,tally);
+  const track = document.createElement("div");
+  track.className = "poll-result-track";
+  const fill = document.createElement("div");
+  fill.className = "poll-result-fill";
+  fill.style.width = pct + "%";
+  track.appendChild(fill);
+  row.append(head,track);
+  results.appendChild(row);
+ });
+ const totalLabel = document.createElement("p");
+ totalLabel.textContent = total + (total === 1 ? " vote" : " votes");
+ card.append(results,totalLabel);
+ return card;
+}
+
+async function loadPollArchive() {
+ if (archiveLoaded) return;
+ archiveLoaded = true;
+ archiveStatus.textContent = "Loading previous poll results...";
+ const weeks = [1,2,3,4].map(getPastPollInfo);
+ const results = await Promise.all(weeks.map(info => loadArchivePoll(info)));
+ archiveStatus.remove();
+ weeks.forEach((info,index) => {
+  archiveList.appendChild(renderArchiveItem(info,results[index]));
+ });
+ if (!weeks.length) archiveList.textContent = "No previous polls yet.";
+}
+
+archiveToggle.addEventListener("click", () => {
+ const opening = archiveList.hidden;
+ archiveList.hidden = !opening;
+ archiveToggle.setAttribute("aria-expanded",String(opening));
+ archiveToggle.textContent = opening ? "Hide previous polls" : "Show previous polls";
+ if (opening) loadPollArchive();
+});
 
 // Load community statistics as soon as the page opens.
 updateReviewRequirement();
