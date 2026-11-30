@@ -38,7 +38,7 @@ footer{text-align:center;padding:25px;color:var(--muted);border-top:1px solid va
 <script>
 const $=id=>document.getElementById(id);
 // SPACE INVADERS
-(()=>{const c=$('invaders'),x=c.getContext('2d');let ship,aliens,shots,keys,score,live,raf;
+(()=>{const c=$('invaders'),x=c.getContext('2d');let ship={x:195},aliens=[],shots=[],keys={},score=0,live=false,raf;
 function reset(){cancelAnimationFrame(raf);ship={x:195};aliens=[];shots=[];keys={};score=0;live=true;for(let r=0;r<3;r++)for(let i=0;i<8;i++)aliens.push({x:22+i*49,y:25+r*30,alive:true});$('invStatus').textContent='Score: 0 · Defend Earth!';draw();loop()}
 function draw(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#00e5ff';x.fillRect(ship.x,220,30,13);x.fillRect(ship.x+12,211,6,10);x.fillStyle='#8a9dff';aliens.forEach(a=>{if(a.alive){x.fillRect(a.x,a.y,24,16);x.fillRect(a.x+4,a.y-4,5,4);x.fillRect(a.x+15,a.y-4,5,4)}});x.fillStyle='#ffe66d';shots.forEach(s=>x.fillRect(s.x,s.y,4,10));x.fillStyle='white';x.fillText('SCORE '+score,8,242)}
 function loop(){if(!live)return;if(keys.ArrowLeft||keys.a)ship.x=Math.max(0,ship.x-4);if(keys.ArrowRight||keys.d)ship.x=Math.min(c.width-30,ship.x+4);shots.forEach(s=>s.y-=6);shots=shots.filter(s=>s.y>0);shots.forEach(s=>aliens.forEach(a=>{if(a.alive&&s.x>a.x-3&&s.x<a.x+27&&s.y<a.y+17&&s.y>a.y-5){a.alive=false;s.y=-20;score+=10}}));if(aliens.every(a=>!a.alive)){live=false;$('invStatus').textContent='YOU WIN! Score: '+score;draw();return}if(aliens.some(a=>a.alive&&a.y>190)){live=false;$('invStatus').textContent='Game over · Score: '+score;draw();return}draw();$('invStatus').textContent='Score: '+score;raf=setTimeout(()=>requestAnimationFrame(loop),30)}
