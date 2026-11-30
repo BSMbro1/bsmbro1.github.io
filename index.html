@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#070b18">
+<meta name="description" content="Explore Banadesh’s universe of space, chess, technology, friends, creative projects and mini-games.">
+<meta name="color-scheme" content="dark">
 <title>Banadesh | Explore My Universe</title>
 
 <style>
@@ -17,7 +19,11 @@
   --border:#263957;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:4px}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 14px;background:#102b4b;color:white;border:2px solid var(--cyan);border-radius:10px}
+.skip-link:focus{top:12px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 body{
  margin:0;
  background:radial-gradient(ellipse at 50% 0%,#142c50 0%,var(--bg) 65%);
@@ -301,6 +307,7 @@ footer{
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to content</a>
 <header>
  <div class="nav">
   <div class="brand">✦ BANADESH</div>
@@ -319,7 +326,7 @@ footer{
  </div>
 </header>
 
-<main>
+<main id="mainContent">
 <section class="hero" id="home">
  <div>
   <span class="eyebrow">⚡ WEBSITE · EST. 2026</span>
@@ -334,6 +341,7 @@ footer{
   </p>
   <div class="actions">
    <a class="btn primary" href="#about">Explore my world ↗</a>
+   <a class="btn secondary" href="arcade.html">🎮 Enter the Arcade</a>
    <button class="btn secondary" id="surpriseBtn">Surprise me ✨</button>
   </div>
   <p class="fun-result" id="surprise" aria-live="polite"></p>
@@ -396,7 +404,7 @@ footer{
    <a href="https://blinkit.com/s/?q=Zebronics%20Heat%20Buster%20100"
       target="_blank" rel="noopener noreferrer">
     <img src="image_840559b2.jpg"
-         alt="Zeb" class="gallery-photo">
+         alt="Zeb" class="gallery-photo" loading="lazy" decoding="async">
    </a>
 
    <h3>Zeb ⚙️</h3>
@@ -415,7 +423,7 @@ footer{
   <!-- IDK -->
   <article class="gallery-card">
    <img src="IDK_%20Your%20Digital%20Companion.png"
-        alt="IDK - ChatGPT" class="gallery-photo">
+        alt="IDK - ChatGPT" class="gallery-photo" loading="lazy" decoding="async">
 
    <h3>IDK 🤖</h3>
    <p>
@@ -429,7 +437,7 @@ footer{
    <a href="https://amzn.in/d/07YxYMoZ"
       target="_blank" rel="noopener noreferrer">
     <img src="Lexip%20Img%201.jpg"
-         alt="Lexip G6 Thumb Camera" class="gallery-photo">
+         alt="Lexip G6 Thumb Camera" class="gallery-photo" loading="lazy" decoding="async">
    </a>
 
    <h3>Lexip 📸</h3>
@@ -458,6 +466,8 @@ footer{
       <img
         src="friends/WhatsApp%20Image%202026-11-19%20at%207.50.06%20PM.jpeg"
         alt="Milan"
+        loading="lazy"
+        decoding="async"
         class="friend-photo"
         loading="lazy"
       >
@@ -469,6 +479,8 @@ footer{
       <img
         src="friends/WhatsApp%20Image%202026-11-19%20at%209.45.48%20PM.jpeg"
         alt="Bhuvan PT"
+        loading="lazy"
+        decoding="async"
         class="friend-photo"
         loading="lazy"
       >
@@ -480,6 +492,8 @@ footer{
       <img
         src="friends/Screenshot%202026-11-19%20204039.png"
         alt="Rajendra"
+        loading="lazy"
+        decoding="async"
         class="friend-photo"
         loading="lazy"
       >
@@ -491,6 +505,8 @@ footer{
       <img
         src="friends/IMG_20261120_080910.jpg"
         alt="Naithik"
+        loading="lazy"
+        decoding="async"
         class="friend-photo"
         loading="lazy"
       >
@@ -502,6 +518,8 @@ footer{
       <img
         src="friends/IMG_20261120_081007.jpg"
         alt="Anantesh"
+        loading="lazy"
+        decoding="async"
         class="friend-photo"
         loading="lazy"
       >
