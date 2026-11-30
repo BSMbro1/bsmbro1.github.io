@@ -180,6 +180,12 @@ h1{
 }
 .fact strong{font-size:1.8rem;color:var(--cyan)}
 .fact p{color:var(--muted);line-height:1.6}
+.daily-cosmos{margin-top:22px;padding:22px;border:1px solid #287db4;border-radius:20px;background:linear-gradient(135deg,#102640,#0b172b);box-shadow:0 0 28px #00e5ff12}
+.daily-cosmos .cosmos-label{color:var(--cyan);font-size:.78rem;font-weight:900;letter-spacing:1.5px}
+.daily-cosmos h3{margin:8px 0 10px;font-size:1.35rem}
+.daily-cosmos p{color:var(--muted);line-height:1.7;margin:0;min-height:54px}
+.cosmos-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.cosmos-status{min-height:22px;margin-top:10px;color:var(--cyan);font-size:.85rem;font-weight:700}
 .quote{
  font-size:1.3rem;font-weight:800;
  line-height:1.6;padding:23px;
@@ -542,6 +548,17 @@ footer{
   <div class="fact"><strong>01</strong><p>Curiosity is always switched on.</p></div>
   <div class="fact"><strong>02</strong><p>There is probably a random project in progress.</p></div>
   <div class="fact"><strong>03</strong><p>Small ideas can become big adventures.</p></div>
+ </div>
+ <div class="daily-cosmos" aria-live="polite">
+  <div class="cosmos-label">✦ YOUR DAILY COSMIC DOSE</div>
+  <h3 id="cosmosTitle">Space fact of the day</h3>
+  <p id="cosmosFact">Loading a little piece of the universe...</p>
+  <div class="cosmos-actions">
+   <button class="btn secondary" id="nextCosmosFact" type="button">Another fact ↻</button>
+   <button class="btn secondary" id="saveCosmosFact" type="button">☆ Save fact</button>
+   <button class="btn secondary" id="copyCosmosFact" type="button">Copy fact</button>
+  </div>
+  <div class="cosmos-status" id="cosmosStatus" role="status"></div>
  </div>
 </section>
 
@@ -1275,6 +1292,73 @@ archiveToggle.addEventListener("click", () => {
  archiveToggle.textContent = opening ? "Hide previous polls" : "Show previous polls";
  if (opening) loadPollArchive();
 });
+
+/* ======================================
+   DAILY COSMIC DOSE
+====================================== */
+const COSMIC_FACTS = [
+ ["Venus has a surprisingly long day","One rotation of Venus takes about 243 Earth days — longer than its trip around the Sun, which takes about 225 Earth days."],
+ ["Sunlight takes its time","Light from the Sun takes about 8 minutes and 20 seconds to reach Earth."],
+ ["Mars has blue sunsets","Because of the way its thin atmosphere scatters light, sunsets on Mars can look blue near the Sun."],
+ ["The Moon is slowly moving away","The Moon is drifting away from Earth by roughly 3.8 centimetres each year."],
+ ["Saturn's rings are icy","Saturn's spectacular rings are made mostly of countless pieces of water ice, mixed with some rocky material."],
+ ["A day on the ISS is quick","The International Space Station orbits Earth roughly once every 90 minutes."],
+ ["Space is quiet","Sound needs a material such as air, water or solid matter to travel, so it cannot travel through the near-vacuum of space."],
+ ["Jupiter has a giant storm","The Great Red Spot is a huge storm system on Jupiter that has been observed for centuries."],
+ ["Neutron stars are extreme","A neutron star packs an enormous amount of mass into a sphere only around the size of a city."],
+ ["Moon footprints can last a long time","With no rain or wind like Earth's, footprints on the Moon can remain undisturbed for extremely long periods."],
+ ["Mercury has icy surprises","Despite being the closest planet to the Sun, some permanently shadowed craters near Mercury's poles contain water ice."],
+ ["The Sun is a star","Our Sun is one star among the vast number of stars in the Milky Way galaxy."]
+];
+const cosmosTitle = document.getElementById("cosmosTitle");
+const cosmosFact = document.getElementById("cosmosFact");
+const cosmosStatus = document.getElementById("cosmosStatus");
+const saveCosmosButton = document.getElementById("saveCosmosFact");
+let cosmosIndex = Math.floor(Date.now()/86400000) % COSMIC_FACTS.length;
+function getSavedCosmosFacts() {
+ try { return JSON.parse(localStorage.getItem("banadeshSavedCosmicFacts") || "[]"); }
+ catch (_) { return []; }
+}
+function showCosmosFact(index) {
+ cosmosIndex = (index + COSMIC_FACTS.length) % COSMIC_FACTS.length;
+ cosmosTitle.textContent = COSMIC_FACTS[cosmosIndex][0];
+ cosmosFact.textContent = COSMIC_FACTS[cosmosIndex][1];
+ cosmosStatus.textContent = "";
+ updateCosmosSaveButton();
+}
+function updateCosmosSaveButton() {
+ saveCosmosButton.textContent = getSavedCosmosFacts().includes(cosmosIndex) ? "★ Saved" : "☆ Save fact";
+}
+document.getElementById("nextCosmosFact").addEventListener("click",()=>{
+ let next = cosmosIndex;
+ if (COSMIC_FACTS.length > 1) while (next === cosmosIndex) next = Math.floor(Math.random()*COSMIC_FACTS.length);
+ showCosmosFact(next);
+});
+saveCosmosButton.addEventListener("click",()=>{
+ try {
+  const saved = getSavedCosmosFacts();
+  const position = saved.indexOf(cosmosIndex);
+  if (position >= 0) saved.splice(position,1); else saved.push(cosmosIndex);
+  localStorage.setItem("banadeshSavedCosmicFacts",JSON.stringify(saved));
+  updateCosmosSaveButton();
+  cosmosStatus.textContent = position >= 0 ? "Removed from your saved facts." : "Saved on this browser. ★";
+ } catch (_) { cosmosStatus.textContent = "This browser is not allowing local saving right now."; }
+});
+document.getElementById("copyCosmosFact").addEventListener("click",async()=>{
+ const text = cosmosTitle.textContent + ": " + cosmosFact.textContent;
+ try {
+  if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+  else {
+   const helper = document.createElement("textarea");
+   helper.value = text; helper.style.position = "fixed"; helper.style.opacity = "0";
+   document.body.appendChild(helper); helper.select();
+   const copied = document.execCommand("copy"); helper.remove();
+   if (!copied) throw new Error("Copy unavailable");
+  }
+  cosmosStatus.textContent = "Fact copied!";
+ } catch (_) { cosmosStatus.textContent = "Could not copy automatically on this browser."; }
+});
+showCosmosFact(cosmosIndex);
 
 // Load community statistics as soon as the page opens.
 updateReviewRequirement();
