@@ -544,6 +544,7 @@ footer{
   <div class="eyebrow" id="pollWeekLabel">THIS WEEK'S COMMUNITY QUESTION</div>
   <h3 class="poll-question" id="weeklyPollQuestion">Loading this week's question...</h3>
   <p class="poll-subtitle">A new question arrives every Monday. Cast your vote and see what the community thinks.</p>
+  <p class="poll-footnote" id="pollCountdown" aria-live="off">Calculating next question...</p>
   <div class="poll-options" id="pollOptions"></div>
   <div class="actions">
    <button class="btn primary" id="submitPollVote" type="button" disabled>Submit Vote</button>
@@ -1015,6 +1016,32 @@ function getWeeklyPollInfo() {
  return {pollId:"banadeshWeekly"+monday.replaceAll("-",""),poll:WEEKLY_POLLS[pollIndex],monday};
 }
 const weeklyPollInfo = getWeeklyPollInfo();
+
+function updatePollCountdown() {
+ const parts = new Intl.DateTimeFormat("en-CA", {
+  timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",
+  hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"
+ }).formatToParts(new Date());
+ const values = Object.fromEntries(parts.map(p=>[p.type,p.value]));
+ const now = new Date(Date.UTC(
+  Number(values.year),Number(values.month)-1,Number(values.day),
+  Number(values.hour),Number(values.minute),Number(values.second)
+ ));
+ const daysUntilMonday = (8 - now.getUTCDay()) % 7 || 7;
+ const nextMonday = new Date(now);
+ nextMonday.setUTCDate(nextMonday.getUTCDate()+daysUntilMonday);
+ nextMonday.setUTCHours(0,0,0,0);
+ const remaining = Math.max(0,nextMonday-now);
+ const days = Math.floor(remaining/86400000);
+ const hours = Math.floor((remaining%86400000)/3600000);
+ const minutes = Math.floor((remaining%3600000)/60000);
+ const seconds = Math.floor((remaining%60000)/1000);
+ const target = document.getElementById("pollCountdown");
+ if(target) target.textContent = "⏳ Next question in: "+days+"d "+hours+"h "+minutes+"m "+seconds+"s";
+}
+updatePollCountdown();
+setInterval(updatePollCountdown,1000);
+
 const CURRENT_POLL = weeklyPollInfo.poll;
 const POLL_KEY = weeklyPollInfo.pollId;
 const POLL_OPTIONS = CURRENT_POLL.options.map(item=>item[0]);
