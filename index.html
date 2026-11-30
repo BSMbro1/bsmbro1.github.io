@@ -541,17 +541,10 @@ footer{
 <section id="polls">
  <h2 class="section-title">Community <span>Polls</span> 📊</h2>
  <div class="panel poll-card">
-  <div class="eyebrow">THIS WEEK'S COMMUNITY QUESTION</div>
-  <h3 class="poll-question">What's your favourite part of Banadesh?</h3>
-  <p class="poll-subtitle">Cast your vote and see what the community thinks.</p>
-  <div class="poll-options" id="pollOptions">
-   <button class="poll-option" type="button" data-option="Space"><span class="poll-emoji">🚀</span> Space</button>
-   <button class="poll-option" type="button" data-option="Chess"><span class="poll-emoji">♟️</span> Chess</button>
-   <button class="poll-option" type="button" data-option="Technology"><span class="poll-emoji">💻</span> Technology</button>
-   <button class="poll-option" type="button" data-option="Gallery"><span class="poll-emoji">📸</span> Gallery</button>
-   <button class="poll-option" type="button" data-option="Friends"><span class="poll-emoji">👥</span> Friends</button>
-   <button class="poll-option" type="button" data-option="Arcade"><span class="poll-emoji">🎮</span> Arcade</button>
-  </div>
+  <div class="eyebrow" id="pollWeekLabel">THIS WEEK'S COMMUNITY QUESTION</div>
+  <h3 class="poll-question" id="weeklyPollQuestion">Loading this week's question...</h3>
+  <p class="poll-subtitle">A new question arrives every Monday. Cast your vote and see what the community thinks.</p>
+  <div class="poll-options" id="pollOptions"></div>
   <div class="actions">
    <button class="btn primary" id="submitPollVote" type="button" disabled>Submit Vote</button>
    <button class="btn secondary" id="refreshPollResults" type="button">Refresh Results ↻</button>
@@ -987,19 +980,66 @@ submitRatingButton.addEventListener("click", submitRating);
 
 
 /* ======================================
-   COMMUNITY POLL
-   Add the new Poll Apps Script Web App URL below after setup.
+   WEEKLY COMMUNITY POLL
+   Questions rotate automatically every Monday (India time).
 ====================================== */
 const POLL_API = "https://script.google.com/macros/s/AKfycbwvV9BJK6PgWMyy3ZXmiJ_sNNygZsclyNZqjGCm7zYqJ2SF4m4r5I_ifUWcPVfAPWB7vg/exec";
-const POLL_KEY = "banadeshFavouritePart2026";
-const POLL_OPTIONS = ["Space", "Chess", "Technology", "Gallery", "Friends", "Arcade"];
+
+const WEEKLY_POLLS = [
+ {question:"What's your favourite part of Banadesh?",options:[["Space","🚀"],["Chess","♟️"],["Technology","💻"],["Gallery","📸"],["Friends","👥"],["Arcade","🎮"]]},
+ {question:"Which Arcade game should get the next big upgrade?",options:[["Space Invaders","👾"],["Snake","🐍"],["2048","🔢"],["Tic-Tac-Toe","⭕"],["Reaction Test","⚡"],["Whack-A-Hamster","🐹"]]},
+ {question:"What should I add next to the website?",options:[["Space facts","🌌"],["Chess puzzles","♟️"],["More games","🎮"],["Gadget reviews","📱"],["Photo gallery","📸"],["Mini challenges","🏆"]]},
+ {question:"Which topic should I explore in a new post?",options:[["Black holes","🕳️"],["Planets","🪐"],["AI & robots","🤖"],["Amazing inventions","💡"],["Chess tricks","♟️"],["Ocean mysteries","🌊"]]},
+ {question:"Which homepage feature would you use most?",options:[["Daily fact","💡"],["Visitor counter","👀"],["Random surprise","🎲"],["Mini challenge","🏁"],["Featured photo","🖼️"],["Latest updates","📰"]]},
+ {question:"What's your favourite type of game?",options:[["Strategy","🧠"],["Arcade","🕹️"],["Puzzle","🧩"],["Racing","🏎️"],["Adventure","🗺️"],["Sports","🏅"]]},
+ {question:"If you could visit one place in space, where would you go?",options:[["The Moon","🌕"],["Mars","🔴"],["Jupiter","🟠"],["Saturn","🪐"],["A space station","🛰️"],["A distant galaxy","🌌"]]},
+ {question:"What should the next Banadesh project focus on?",options:[["Technology","💻"],["Space","🚀"],["Games","🎮"],["Photography","📸"],["Chess","♟️"],["Something surprising","✨"]]}
+];
+
+function getIndiaDateParts() {
+ const parts = new Intl.DateTimeFormat("en-CA", {
+  timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"
+ }).formatToParts(new Date());
+ const values = Object.fromEntries(parts.map(p=>[p.type,p.value]));
+ return {year:Number(values.year),month:Number(values.month),day:Number(values.day)};
+}
+function getWeeklyPollInfo() {
+ const p = getIndiaDateParts();
+ const today = new Date(Date.UTC(p.year,p.month-1,p.day));
+ const day = today.getUTCDay();
+ today.setUTCDate(today.getUTCDate() - ((day + 6) % 7));
+ const monday = today.toISOString().slice(0,10);
+ const anchor = Date.UTC(2026,10,30);
+ const weekNumber = Math.floor((Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate())-anchor)/604800000);
+ const pollIndex = ((weekNumber % WEEKLY_POLLS.length) + WEEKLY_POLLS.length) % WEEKLY_POLLS.length;
+ return {pollId:"banadeshWeekly"+monday.replaceAll("-",""),poll:WEEKLY_POLLS[pollIndex],monday};
+}
+const weeklyPollInfo = getWeeklyPollInfo();
+const CURRENT_POLL = weeklyPollInfo.poll;
+const POLL_KEY = weeklyPollInfo.pollId;
+const POLL_OPTIONS = CURRENT_POLL.options.map(item=>item[0]);
 let selectedPollOption = "";
 let pollBusy = false;
-
-const pollOptionButtons = document.querySelectorAll(".poll-option");
+const pollOptionContainer = document.getElementById("pollOptions");
 const submitPollVoteButton = document.getElementById("submitPollVote");
 const pollStatus = document.getElementById("pollStatus");
 const pollResults = document.getElementById("pollResults");
+document.getElementById("weeklyPollQuestion").textContent = CURRENT_POLL.question;
+document.getElementById("pollWeekLabel").textContent = "THIS WEEK'S COMMUNITY QUESTION · WEEK OF " + weeklyPollInfo.monday;
+
+CURRENT_POLL.options.forEach(([option,emoji]) => {
+ const button = document.createElement("button");
+ button.className = "poll-option";
+ button.type = "button";
+ button.dataset.option = option;
+ const icon = document.createElement("span");
+ icon.className = "poll-emoji";
+ icon.textContent = emoji;
+ button.append(icon,document.createTextNode(" "+option));
+ button.addEventListener("click",()=>selectPollOption(option));
+ pollOptionContainer.appendChild(button);
+});
+const pollOptionButtons = pollOptionContainer.querySelectorAll(".poll-option");
 
 function getPollVisitorId() {
  const key = "banadeshAnonymousPollId";
@@ -1009,129 +1049,75 @@ function getPollVisitorId() {
    id = (window.crypto && typeof window.crypto.randomUUID === "function")
     ? window.crypto.randomUUID()
     : "v-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-   localStorage.setItem(key, id);
+   localStorage.setItem(key,id);
   }
   return id;
  } catch (_) {
   return "v-" + Date.now() + "-" + Math.random().toString(36).slice(2);
  }
 }
-
 function selectPollOption(option) {
  if (!POLL_OPTIONS.includes(option) || pollBusy) return;
  selectedPollOption = option;
- pollOptionButtons.forEach((button) => {
-  button.classList.toggle("selected", button.dataset.option === option);
-  button.setAttribute("aria-pressed", button.dataset.option === option ? "true" : "false");
+ pollOptionButtons.forEach(button=>{
+  button.classList.toggle("selected",button.dataset.option===option);
+  button.setAttribute("aria-pressed",button.dataset.option===option?"true":"false");
  });
  submitPollVoteButton.disabled = false;
- pollStatus.textContent = "Selected: " + option + ". Submit your vote when ready.";
+ pollStatus.textContent = "Selected: "+option+". Submit your vote when ready.";
 }
-
-pollOptionButtons.forEach((button) => {
- button.addEventListener("click", () => selectPollOption(button.dataset.option));
-});
-
 function renderPollResults(data) {
- if (!data || data.success !== true || !data.counts) {
+ if (!data || data.success!==true || !data.counts) {
   pollStatus.textContent = "Couldn't load poll results yet. Please try again later.";
   return;
  }
- const total = Number(data.total) || 0;
+ const total = Number(data.total)||0;
  pollResults.replaceChildren();
- POLL_OPTIONS.forEach((option) => {
-  const count = Number(data.counts[option]) || 0;
-  const pct = total ? Math.round((count / total) * 100) : 0;
-  const wrap = document.createElement("div");
-  const head = document.createElement("div");
-  head.className = "poll-result-head";
-  const name = document.createElement("strong");
-  name.textContent = option;
-  const tally = document.createElement("span");
-  tally.textContent = count + " vote" + (count === 1 ? "" : "s") + " · " + pct + "%";
-  head.append(name, tally);
-  const track = document.createElement("div");
-  track.className = "poll-result-track";
-  const fill = document.createElement("div");
-  fill.className = "poll-result-fill";
-  fill.style.width = pct + "%";
-  track.appendChild(fill);
-  wrap.append(head, track);
-  pollResults.appendChild(wrap);
+ CURRENT_POLL.options.forEach(([option])=>{
+  const count = Number(data.counts[option])||0;
+  const pct = total?Math.round(count/total*100):0;
+  const wrap=document.createElement("div");
+  const head=document.createElement("div");head.className="poll-result-head";
+  const name=document.createElement("strong");name.textContent=option;
+  const tally=document.createElement("span");tally.textContent=count+" vote"+(count===1?"":"s")+" · "+pct+"%";
+  head.append(name,tally);
+  const track=document.createElement("div");track.className="poll-result-track";
+  const fill=document.createElement("div");fill.className="poll-result-fill";fill.style.width=pct+"%";
+  track.appendChild(fill);wrap.append(head,track);pollResults.appendChild(wrap);
  });
- pollStatus.textContent = total + (total === 1 ? " community vote recorded." : " community votes recorded.");
+ pollStatus.textContent=total+(total===1?" community vote recorded.":" community votes recorded.");
 }
-
 function loadPollResults() {
- if (POLL_API === "POLL_ENDPOINT_NOT_CONFIGURED") {
-  pollStatus.textContent = "Poll is designed! One final setup step is needed to turn on shared voting.";
-  return;
- }
- const callback = "banadeshPoll_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
- const script = document.createElement("script");
- let done = false;
- const timeout = setTimeout(() => {
-  cleanup();
-  pollStatus.textContent = "Poll results are taking too long to load. Try refreshing.";
- }, 12000);
- function cleanup() {
-  if (done) return;
-  done = true;
-  clearTimeout(timeout);
-  delete window[callback];
-  script.remove();
- }
- window[callback] = (data) => {
-  cleanup();
-  renderPollResults(data);
- };
- script.onerror = () => {
-  cleanup();
-  pollStatus.textContent = "Couldn't connect to the poll server.";
- };
- script.src = POLL_API + "?action=results&poll=" + encodeURIComponent(POLL_KEY)
-  + "&callback=" + encodeURIComponent(callback) + "&_=" + Date.now();
+ const callback="banadeshPoll_"+Date.now()+"_"+Math.floor(Math.random()*100000);
+ const script=document.createElement("script");
+ let done=false;
+ const timeout=setTimeout(()=>{cleanup();pollStatus.textContent="Poll results are taking too long to load. Try refreshing."},12000);
+ function cleanup(){if(done)return;done=true;clearTimeout(timeout);delete window[callback];script.remove();}
+ window[callback]=data=>{cleanup();renderPollResults(data);};
+ script.onerror=()=>{cleanup();pollStatus.textContent="Couldn't connect to the poll server. The weekly poll backend needs its update."};
+ script.src=POLL_API+"?action=results&poll="+encodeURIComponent(POLL_KEY)+"&callback="+encodeURIComponent(callback)+"&_="+Date.now();
  document.head.appendChild(script);
 }
-
 async function submitPollVote() {
- if (pollBusy || !POLL_OPTIONS.includes(selectedPollOption)) return;
- if (POLL_API === "POLL_ENDPOINT_NOT_CONFIGURED") {
-  pollStatus.textContent = "Shared voting will activate after the poll database is connected.";
-  return;
+ if(pollBusy||!POLL_OPTIONS.includes(selectedPollOption))return;
+ if(localStorage.getItem("banadeshPollVoted_"+POLL_KEY)){
+  pollStatus.textContent="This browser has already voted in this week's poll.";return;
  }
- if (localStorage.getItem("banadeshPollVoted_" + POLL_KEY)) {
-  pollStatus.textContent = "This browser has already voted in this poll.";
-  return;
- }
- pollBusy = true;
- submitPollVoteButton.disabled = true;
- pollOptionButtons.forEach((button) => button.disabled = true);
- pollStatus.textContent = "Submitting your vote...";
- try {
-  await fetch(POLL_API, {
-   method: "POST",
-   mode: "no-cors",
-   headers: {"Content-Type":"text/plain;charset=UTF-8"},
-   body: JSON.stringify({
-    action:"vote", poll:POLL_KEY, option:selectedPollOption,
-    voterId:getPollVisitorId()
-   })
-  });
-  localStorage.setItem("banadeshPollVoted_" + POLL_KEY, "yes");
-  pollStatus.textContent = "Vote sent! Refreshing shared results...";
-  setTimeout(loadPollResults, 1800);
- } catch (error) {
-  pollStatus.textContent = "Couldn't send your vote. Check your connection and try again.";
-  submitPollVoteButton.disabled = false;
-  pollOptionButtons.forEach((button) => button.disabled = false);
- } finally {
-  pollBusy = false;
- }
+ pollBusy=true;submitPollVoteButton.disabled=true;pollOptionButtons.forEach(button=>button.disabled=true);
+ pollStatus.textContent="Submitting your vote...";
+ try{
+  await fetch(POLL_API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8"},
+   body:JSON.stringify({action:"vote",poll:POLL_KEY,option:selectedPollOption,voterId:getPollVisitorId()})});
+  localStorage.setItem("banadeshPollVoted_"+POLL_KEY,"yes");
+  pollStatus.textContent="Vote sent! Refreshing this week's results...";
+  setTimeout(loadPollResults,1800);
+ }catch(error){
+  pollStatus.textContent="Couldn't send your vote. Check your connection and try again.";
+  submitPollVoteButton.disabled=false;pollOptionButtons.forEach(button=>button.disabled=false);
+ }finally{pollBusy=false;}
 }
-
-submitPollVoteButton.addEventListener("click", submitPollVote);
-document.getElementById("refreshPollResults").addEventListener("click", loadPollResults);
+submitPollVoteButton.addEventListener("click",submitPollVote);
+document.getElementById("refreshPollResults").addEventListener("click",loadPollResults);
 loadPollResults();
 
 // Load community statistics as soon as the page opens.
