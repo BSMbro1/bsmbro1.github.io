@@ -1255,13 +1255,17 @@ async function loadPollArchive() {
  if (archiveLoaded) return;
  archiveLoaded = true;
  archiveStatus.textContent = "Loading previous poll results...";
- const weeks = [1,2,3,4].map(getPastPollInfo);
+ const weeks = [1,2,3,4].map(getPastPollInfo)
+  .filter(info => info.monday >= "2026-11-30");
+ if (!weeks.length) {
+  archiveStatus.textContent = "No previous weekly polls yet. Check back next Monday!";
+  return;
+ }
  const results = await Promise.all(weeks.map(info => loadArchivePoll(info)));
  archiveStatus.remove();
  weeks.forEach((info,index) => {
   archiveList.appendChild(renderArchiveItem(info,results[index]));
  });
- if (!weeks.length) archiveList.textContent = "No previous polls yet.";
 }
 
 archiveToggle.addEventListener("click", () => {
