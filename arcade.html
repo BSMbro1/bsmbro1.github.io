@@ -84,6 +84,26 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
 @media(prefers-reduced-motion:reduce) { #exam-lockdown * { animation:none!important; transition:none!important; } }
 </style>
 <script src="exam-lockdown.js" defer></script>
+<style id="exam-countdown-format">
+#exam-lockdown .lock-countdown {
+  display:flex; align-items:center; justify-content:center; gap:clamp(3px,1.4vw,12px);
+  margin:0 auto; padding:clamp(12px,3vw,22px) 8px; border:1px solid #294b70;
+  border-radius:16px; background:#071326; white-space:nowrap;
+}
+#exam-lockdown .lock-countdown span {
+  color:#5de5ff; font-size:clamp(1.7rem,7vw,3.8rem); line-height:1;
+  font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-1.5px;
+}
+#exam-lockdown .lock-countdown i {
+  color:#7797b8; font-size:clamp(1.5rem,5vw,2.8rem); font-style:normal;
+  font-weight:500; transform:translateY(-2px);
+}
+#exam-lockdown .lock-count-units {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(3px,1.4vw,12px);
+  margin:9px 0 0; color:#91a8c5; font-size:clamp(.48rem,1.8vw,.68rem);
+  font-weight:800; letter-spacing:.6px;
+}
+</style>
 </head>
 <body><header><div class="nav"><div class="brand">✦ BANADESH ARCADE</div><a href="index.html">← Back to Home</a></div></header>
 <main><div class="muted">SIDE QUESTS · EST. 2026</div><h1>🎮 The Arcade</h1><p class="lead">Six mini-games. No downloads. Just you versus the high score. Pick a game and play!</p><div class="arcade-tools"><button class="btn" id="soundToggle" type="button" aria-pressed="false">🔊 Sound: On</button><span class="muted">Your personal bests are saved on this browser.</span></div>
