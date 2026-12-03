@@ -22,12 +22,10 @@
         <h1>Currently<br><span>Studying.</span></h1>
         <p class="lock-description">Banadesh is temporarily offline for CBSE Board Exams.<br>All adventures resume after the final paper.</p>
         <div class="lock-count-label">TIME UNTIL FREEDOM</div>
-        <div class="lock-countdown" aria-label="Countdown">
-          <div><strong id="lock-days">---</strong><span>DAYS</span></div>
-          <div><strong id="lock-hours">--</strong><span>HOURS</span></div>
-          <div><strong id="lock-minutes">--</strong><span>MINUTES</span></div>
-          <div><strong id="lock-seconds">--</strong><span>SECONDS</span></div>
+        <div class="lock-countdown" aria-label="Days, hours, minutes and seconds remaining">
+          <span id="lock-days">000</span><i>:</i><span id="lock-hours">00</span><i>:</i><span id="lock-minutes">00</span><i>:</i><span id="lock-seconds">00</span>
         </div>
+        <div class="lock-count-units"><span>DAYS</span><span>HOURS</span><span>MINUTES</span><span>SECONDS</span></div>
         <div class="lock-date">10 MARCH 2027 · 1:30 PM IST</div>
         <div class="lock-footer">NORMAL OPERATIONS WILL RESUME AUTOMATICALLY 🎓</div>
       </div>
