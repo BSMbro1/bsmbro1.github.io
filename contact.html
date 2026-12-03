@@ -26,6 +26,60 @@
     .privacy { margin:18px 0 0; color:var(--muted); font-size:.86rem; line-height:1.5; }
     .hp { position:absolute; left:-5000px; width:1px; height:1px; overflow:hidden; }
   </style>
+<style id="exam-lockdown-styles">
+html.exam-lockdown-active, html.exam-lockdown-active body {
+  margin:0!important; min-height:100%!important; background:#050914!important;
+  overflow:hidden!important;
+}
+html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important; }
+#exam-lockdown {
+  position:fixed; inset:0; z-index:2147483647; overflow:auto;
+  min-height:100vh; min-height:100dvh; box-sizing:border-box;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:28px 18px; color:#f3f7ff; text-align:center;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,#17345b 0%,#0a1428 42%,#050914 82%);
+}
+#exam-lockdown * { box-sizing:border-box; }
+#exam-lockdown .lock-stars { position:absolute; top:7%; color:#58dfff; opacity:.45; letter-spacing:12px; font-size:1.2rem; }
+#exam-lockdown .lock-card {
+  width:min(100%,680px); padding:clamp(24px,5vw,48px);
+  border:1px solid #294b70; border-radius:28px;
+  background:linear-gradient(145deg,#101f38ed,#091426f2);
+  box-shadow:0 24px 90px #0008,0 0 45px #00d9ff12;
+}
+#exam-lockdown .lock-brand { color:#55e6ff; font-weight:900; letter-spacing:4px; font-size:1.05rem; }
+#exam-lockdown .lock-pill {
+  display:inline-block; margin-top:22px; padding:8px 14px; border-radius:30px;
+  border:1px solid #946c32; background:#3b2b18; color:#ffd58a;
+  font-size:.76rem; font-weight:850; letter-spacing:1.4px;
+}
+#exam-lockdown .lock-orbit { margin:22px auto 4px; font-size:3.3rem; filter:drop-shadow(0 0 20px #36bfff88); }
+#exam-lockdown .lock-kicker { margin:8px 0; color:#75dfff; font-size:.76rem; font-weight:850; letter-spacing:2.4px; }
+#exam-lockdown h1 { margin:12px 0; font-size:clamp(2.6rem,8vw,5rem); line-height:1.02; letter-spacing:-2px; }
+#exam-lockdown h1 span { color:#4edfff; }
+#exam-lockdown .lock-description { color:#b4c2d8; line-height:1.75; font-size:1rem; }
+#exam-lockdown .lock-count-label { margin:30px 0 12px; color:#8da8c7; font-size:.75rem; font-weight:850; letter-spacing:2px; }
+#exam-lockdown .lock-countdown { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+#exam-lockdown .lock-countdown div {
+  padding:15px 6px; border:1px solid #294b70; border-radius:15px;
+  background:#0a1930;
+}
+#exam-lockdown .lock-countdown strong { display:block; color:#5de5ff; font-size:clamp(1.7rem,5vw,2.8rem); font-variant-numeric:tabular-nums; }
+#exam-lockdown .lock-countdown span { display:block; margin-top:4px; color:#91a8c5; font-size:.62rem; font-weight:800; letter-spacing:1px; }
+#exam-lockdown .lock-date { margin-top:20px; color:#e4edff; font-size:.88rem; font-weight:850; letter-spacing:1.5px; }
+#exam-lockdown .lock-footer { margin-top:24px; color:#78a0c7; font-size:.68rem; font-weight:800; letter-spacing:1.3px; }
+#exam-lockdown .lock-bottom { margin-top:22px; color:#7188a8; font-size:.7rem; font-weight:800; letter-spacing:2px; }
+@media(max-width:420px) {
+  #exam-lockdown { padding:14px 12px; }
+  #exam-lockdown .lock-card { padding:22px 14px; }
+  #exam-lockdown .lock-countdown { gap:6px; }
+  #exam-lockdown .lock-countdown div { padding:12px 3px; }
+  #exam-lockdown .lock-countdown span { font-size:.55rem; letter-spacing:.5px; }
+}
+@media(prefers-reduced-motion:reduce) { #exam-lockdown * { animation:none!important; transition:none!important; } }
+</style>
+<script src="exam-lockdown.js" defer></script>
 </head>
 <body>
   <main>
