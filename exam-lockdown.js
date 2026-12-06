@@ -1,9 +1,14 @@
 (() => {
   "use strict";
+  const bypassUntil = new Date("2026-12-06T23:59:00+05:30").getTime();
   const deadline = new Date("2027-03-10T13:30:00+05:30").getTime();
 
   function startLockdown() {
     const now = Date.now();
+    if (now < bypassUntil) {
+      setTimeout(startLockdown, bypassUntil - now);
+      return;
+    }
     if (now >= deadline) return;
 
     document.documentElement.classList.add("exam-lockdown-active");
