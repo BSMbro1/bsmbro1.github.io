@@ -1,12 +1,17 @@
 (() => {
   "use strict";
-  const bypassUntil = new Date("2026-12-06T23:59:00+05:30").getTime();
+  const accessStart = new Date("2026-12-10T16:00:00+05:30").getTime();
+  const accessEnd = new Date("2026-12-10T17:30:00+05:30").getTime();
   const deadline = new Date("2027-03-10T13:30:00+05:30").getTime();
 
   function startLockdown() {
     const now = Date.now();
-    if (now < bypassUntil) {
-      setTimeout(startLockdown, bypassUntil - now);
+    if (now < accessStart) {
+      setTimeout(startLockdown, accessStart - now);
+      return;
+    }
+    if (now < accessEnd) {
+      setTimeout(startLockdown, accessEnd - now);
       return;
     }
     if (now >= deadline) return;
