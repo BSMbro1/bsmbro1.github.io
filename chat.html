@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BAN CHAT | Private Corner</title>
+<style>
+:root{color-scheme:dark;--bg:#080b16;--panel:#11182b;--line:#253252;--cyan:#62e6ff;--muted:#9aa8c7;--text:#eef4ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#14284b 0,transparent 42%),var(--bg);font:15px/1.5 system-ui,sans-serif;color:var(--text);display:grid;place-items:center;padding:22px}
+main{width:min(760px,100%)}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.brand{font-weight:850;letter-spacing:2px;font-size:20px}.brand span{color:var(--cyan)}a{color:var(--cyan);text-decoration:none}.panel{background:#10172aeF;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 20px 70px #0008}h1{font-size:clamp(28px,5vw,42px);margin:0 0 6px}p{color:var(--muted);margin:0 0 22px}.tag{display:inline-block;border:1px solid #2a4768;border-radius:99px;padding:5px 11px;color:var(--cyan);font-size:12px;margin-bottom:14px}
+label{display:block;font-size:13px;color:#c4d1eb;margin:16px 0 7px}input{width:100%;background:#080e1d;color:var(--text);border:1px solid #344464;border-radius:12px;padding:14px;font-size:16px;outline:none}input:focus{border-color:var(--cyan)}button{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(100deg,#5de5ff,#8d9dff);color:#07101d;font-weight:800;font-size:15px;cursor:pointer;margin-top:14px;width:100%}button:disabled{opacity:.5;cursor:not-allowed}.status{font-size:13px;margin-top:14px;color:#ffc978;min-height:20px}.chat{display:none}.messages{height:340px;overflow:auto;border:1px solid var(--line);background:#080e1d;border-radius:14px;padding:14px;margin:15px 0}.bubble{background:#17233c;border:1px solid #293b5e;border-radius:13px;padding:10px 12px;margin:8px 0;max-width:85%;overflow-wrap:anywhere}.bubble small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.sendrow{display:flex;gap:9px}.sendrow input{flex:1}.sendrow button{width:auto;min-width:100px;margin:0}.note{font-size:12px;color:#8090b2;margin-top:18px}.hidden{display:none!important}
+</style>
+</head>
+<body><main>
+<header><div class="brand">BAN <span>CHAT</span></div><a href="index.html">← Banadesh</a></header>
+<section class="panel" id="gate">
+<div class="tag">PRIVATE ROOM • INVITE ONLY</div><h1>Your private corner.</h1><p>Enter the room code shared by your friend to join the conversation.</p>
+<label for="code">ROOM ACCESS CODE</label><input id="code" type="password" autocomplete="off" placeholder="Enter your code" maxlength="100">
+<button id="join">Enter chat</button><div class="status" id="gateStatus" role="status">The secure chat service has to be connected before rooms can be joined.</div>
+</section>
+<section class="panel chat" id="chat">
+<div class="tag">CONNECTED ROOM</div><h1>You're in.</h1><p id="roomLabel">Private conversation</p>
+<div class="messages" id="messages" aria-live="polite"></div>
+<div class="sendrow"><input id="message" maxlength="1000" placeholder="Write a message…" autocomplete="off"><button id="send">Send</button></div>
+<div class="status" id="chatStatus" role="status"></div>
+</section>
+<p class="note">Private beta. Don't share personal details such as your address, school, phone number, or passwords in chat.</p>
+</main>
+<script type="module">
+/*
+ SETUP REQUIRED:
+ 1) Create a Firebase project and enable Authentication (custom token) + Firestore.
+ 2) Deploy a callable/HTTPS Cloud Function named joinRoom. It must verify the room
+    code on the server and return { customToken, roomId }. Never put the room code
+    or its hash in this public file.
+ 3) Set the Firestore rules so users can read/write only rooms/{roomId}/messages
+    when request.auth.token.roomId == roomId.
+ 4) Paste your Firebase web config below and set JOIN_ROOM_URL to the deployed
+    HTTPS function URL. Until then this page intentionally stays locked.
+*/
+const firebaseConfig = null; // Replace with your Firebase web app config.
+const JOIN_ROOM_URL = ""; // Replace with the deployed joinRoom HTTPS endpoint.
+const gateStatus = document.querySelector('#gateStatus');
+const chatStatus = document.querySelector('#chatStatus');
+const joinBtn = document.querySelector('#join');
+let auth, db, roomId, addDoc, collection, query, orderBy, onSnapshot, serverTimestamp, signInWithCustomToken;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showMessage(data){const el=document.createElement('div');el.className='bubble';el.innerHTML=esc(data.text)+'<small>'+esc(data.sender||'Friend')+' · '+(data.createdAt?.toDate?data.createdAt.toDate().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'just now')+'</small>';const box=document.querySelector('#messages');box.append(el);box.scrollTop=box.scrollHeight;}
+joinBtn.addEventListener('click', async()=>{
+ const code=document.querySelector('#code').value.trim();
+ if(!code){gateStatus.textContent='Enter the room code first.';return;}
+ if(!firebaseConfig || !JOIN_ROOM_URL){gateStatus.textContent='Not connected yet: Firebase setup is needed. The access code is not being sent or stored.';return;}
+ joinBtn.disabled=true;gateStatus.textContent='Checking access…';
+ try{
+  const [{initializeApp},{getAuth,signInWithCustomToken:signIn},{getFirestore,collection:col,addDoc:ad,query:q,orderBy:ob,onSnapshot:listen,serverTimestamp:stamp}]=await Promise.all([
+   import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+   import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
+   import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')]);
+  const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);signInWithCustomToken=signIn;collection=col;addDoc=ad;query=q;orderBy=ob;onSnapshot=listen;serverTimestamp=stamp;
+  const response=await fetch(JOIN_ROOM_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+  if(!response.ok)throw new Error('That code could not be verified. Check it and try again.');
+  const result=await response.json();if(!result.customToken||!result.roomId)throw new Error('The chat service returned an invalid response.');
+  await signInWithCustomToken(auth,result.customToken);roomId=result.roomId;
+  document.querySelector('#gate').classList.add('hidden');document.querySelector('#chat').style.display='block';
+  onSnapshot(query(collection(db,'rooms',roomId,'messages'),orderBy('createdAt')),snap=>{const box=document.querySelector('#messages');box.innerHTML='';snap.forEach(d=>showMessage(d.data()));},err=>chatStatus.textContent='Could not load messages: '+err.message);
+  chatStatus.textContent='Connected. Keep your room code private.';
+ }catch(e){gateStatus.textContent=e.message||'Could not connect. Please try again.';}
+ finally{joinBtn.disabled=false;}
+});
+async function send(){const input=document.querySelector('#message'),text=input.value.trim();if(!text||!roomId||!auth?.currentUser)return;document.querySelector('#send').disabled=true;try{await addDoc(collection(db,'rooms',roomId,'messages'),{text,sender:'Friend',createdAt:serverTimestamp()});input.value='';}catch(e){chatStatus.textContent='Message not sent: '+e.message;}finally{document.querySelector('#send').disabled=false;}}
+document.querySelector('#send').addEventListener('click',send);document.querySelector('#message').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+</script>
+</body></html>
