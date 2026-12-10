@@ -1,7 +1,7 @@
 (() => {
   "use strict";
-  const accessStart = new Date("2026-12-10T18:55:00+05:30").getTime();
-  const accessEnd = new Date("2026-12-10T19:25:00+05:30").getTime();
+  const accessStart = new Date("2026-12-10T20:24:00+05:30").getTime();
+  const accessEnd = new Date("2026-12-10T20:34:00+05:30").getTime();
   const deadline = new Date("2027-03-10T13:30:00+05:30").getTime();
 
   function startLockdown() {
