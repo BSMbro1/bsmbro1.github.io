@@ -11,15 +11,76 @@
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,setDoc,deleteDoc,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,doc,getDoc,setDoc,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
 const firebaseConfig={apiKey:"AIzaSyDI52wnuPtsJJKmXmigircSoBZZuQVZ02E",authDomain:"ban-chat-2026.firebaseapp.com",projectId:"ban-chat-2026",storageBucket:"ban-chat-2026.firebasestorage.app",messagingSenderId:"643240005240",appId:"1:643240005240:web:8b0c0fcd754187062fa78d"};
-const ROOM='banadesh-group',app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
-const $=s=>document.querySelector(s);let stop=null;
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
+const $=s=>document.querySelector(s);let stop=null,busy=false;
+
 $('#signIn').onclick=async()=>{try{await signInWithPopup(auth,provider)}catch(e){$('#gateStatus').textContent=e.message}};
-onAuthStateChanged(auth,user=>{$('#joinArea').classList.toggle('hidden',!user);$('#signIn').classList.toggle('hidden',!!user);$('#gateStatus').textContent=user?'Signed in as '+(user.displayName||user.email)+'. Enter the group code.':'Sign in to continue.'});
-$('#join').onclick=async()=>{const u=auth.currentUser,code=$('#code').value.trim();if(!u||!code)return;$('#join').disabled=true;$('#gateStatus').textContent='Checking invite…';try{const req=doc(db,'rooms',ROOM,'joinRequests',u.uid);await setDoc(req,{code});await setDoc(doc(db,'rooms',ROOM,'members',u.uid),{uid:u.uid,displayName:u.displayName||u.email||'Member',joinedAt:serverTimestamp()});await deleteDoc(req);openChat(u)}catch(e){$('#gateStatus').textContent=e.code==='permission-denied'?'Incorrect code or room setup incomplete.':e.message}finally{$('#join').disabled=false}};
-function openChat(u){$('#gate').classList.add('hidden');$('#chat').style.display='block';$('#who').textContent='Signed in as '+(u.displayName||u.email);if(stop)stop();stop=onSnapshot(query(collection(db,'rooms',ROOM,'messages'),orderBy('createdAt')),snap=>{const box=$('#messages');box.replaceChildren();snap.forEach(d=>{const x=d.data(),b=document.createElement('div'),body=document.createElement('div'),meta=document.createElement('small');b.className='bubble'+(x.senderUid===u.uid?' mine':'');body.textContent=x.text||'';meta.textContent=(x.senderName||'Member')+' · '+(x.createdAt?.toDate?x.createdAt.toDate().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'just now');b.append(body,meta);box.append(b)});box.scrollTop=box.scrollHeight},e=>$('#chatStatus').textContent=e.message);$('#chatStatus').textContent='Connected. Live messages are on.'}
-async function send(){const u=auth.currentUser,t=$('#message').value.trim();if(!u||!t)return;$('#send').disabled=true;try{await addDoc(collection(db,'rooms',ROOM,'messages'),{text:t,senderUid:u.uid,senderName:u.displayName||u.email||'Member',createdAt:serverTimestamp()});$('#message').value=''}catch(e){$('#chatStatus').textContent='Not sent: '+e.message}finally{$('#send').disabled=false}}
-$('#send').onclick=send;$('#message').onkeydown=e=>{if(e.key==='Enter')send()};
-$('#signOut').onclick=async()=>{if(stop)stop();stop=null;await signOut(auth);$('#chat').style.display='none';$('#gate').classList.remove('hidden');$('#code').value=''};
+
+onAuthStateChanged(auth,async user=>{
+  if(stop){stop();stop=null}
+  $('#joinArea').classList.toggle('hidden',!user);
+  $('#signIn').classList.toggle('hidden',!!user);
+  if(!user){$('#gateStatus').textContent='Sign in to continue.';return}
+  $('#gateStatus').textContent='Signed in as '+(user.displayName||user.email)+'. Enter the group code.';
+  try{
+    const member=await getDoc(doc(db,'rooms','main','members',user.uid));
+    if(member.exists())openChat(user);
+  }catch(e){$('#gateStatus').textContent='Could not check membership: '+e.message}
+});
+
+$('#join').onclick=async()=>{
+  const u=auth.currentUser,code=$('#code').value.trim();
+  if(!u||!code||busy)return;
+  busy=true;$('#join').disabled=true;$('#gateStatus').textContent='Checking invite…';
+  try{
+    const memberRef=doc(db,'rooms','main','members',u.uid);
+    const existing=await getDoc(memberRef);
+    if(!existing.exists())await setDoc(memberRef,{inviteCode:code,joinedAt:serverTimestamp()});
+    $('#code').value='';openChat(u);
+  }catch(e){
+    $('#gateStatus').textContent=e.code==='permission-denied'
+      ?'Incorrect code, invite disabled, or Firestore rules do not match.'
+      :e.message;
+  }finally{busy=false;$('#join').disabled=false}
+};
+
+function openChat(u){
+  $('#gate').classList.add('hidden');$('#chat').style.display='block';
+  $('#who').textContent='Signed in as '+(u.displayName||u.email);
+  if(stop)stop();
+  stop=onSnapshot(query(collection(db,'chats','main','messages'),orderBy('createdAt','asc')),snap=>{
+    const box=$('#messages');box.replaceChildren();
+    snap.forEach(d=>{
+      const x=d.data(),b=document.createElement('div'),body=document.createElement('div'),meta=document.createElement('small');
+      b.className='bubble'+(x.authorId===u.uid?' mine':'');
+      body.textContent=x.text||'';
+      meta.textContent=(x.authorName||'Member')+' · '+(x.createdAt?.toDate?x.createdAt.toDate().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'just now');
+      b.append(body,meta);box.append(b);
+    });
+    box.scrollTop=box.scrollHeight;
+  },e=>$('#chatStatus').textContent='Could not load messages: '+e.message);
+  $('#chatStatus').textContent='Connected. Live messages are on.';
+}
+
+async function send(){
+  const u=auth.currentUser,t=$('#message').value.trim();
+  if(!u||!t||busy)return;
+  busy=true;$('#send').disabled=true;
+  try{
+    await addDoc(collection(db,'chats','main','messages'),{
+      text:t,authorId:u.uid,authorName:u.displayName||u.email||'Member',createdAt:serverTimestamp()
+    });
+    $('#message').value='';
+  }catch(e){$('#chatStatus').textContent='Not sent: '+e.message}
+  finally{busy=false;$('#send').disabled=false}
+}
+$('#send').onclick=send;
+$('#message').onkeydown=e=>{if(e.key==='Enter')send()};
+$('#signOut').onclick=async()=>{
+  if(stop){stop();stop=null}
+  await signOut(auth);$('#chat').style.display='none';$('#gate').classList.remove('hidden');$('#code').value='';
+};
 </script></body></html>
