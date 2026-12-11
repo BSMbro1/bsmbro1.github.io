@@ -1,1 +1,106 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ban-Chat</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#fff;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center}
+.card{width:min(420px,92%);padding:30px;background:#151d30;border:1px solid #293652;border-radius:20px;box-shadow:0 15px 50px #0008}
+h1{color:#69e5ff;margin-top:0}
+p{color:#aab8d0}
+input,button{width:100%;padding:14px;margin-top:12px;border-radius:10px;border:0;font-size:15px}
+input{background:#0b1221;color:white;border:1px solid #354563}
+button{background:#64dfff;color:#07101d;font-weight:bold;cursor:pointer}
+.secondary{background:#26344e;color:white}
+#status{font-size:13px;margin-top:15px}
+#chat{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Ban-Chat.</h1>
+<p>A private space for conversations.</p>
+
+<div id="login">
+<button id="google">Continue with Google</button>
+<p>Or use email and password</p>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button id="signup">Create account</button>
+<button id="signin" class="secondary">Sign in</button>
+</div>
+
+<div id="invite" style="display:none">
+<h2>Enter invite code</h2>
+<input id="code" placeholder="Your invite code">
+<button id="verify">Continue</button>
+</div>
+
+<div id="chat">
+<h2>Welcome to Ban-Chat!</h2>
+<p>You're signed in. Chat functionality is coming next.</p>
+<button id="logout" class="secondary">Sign out</button>
+</div>
+<div id="status">Connecting...</div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {
+ getAuth,GoogleAuthProvider,signInWithPopup,
+ createUserWithEmailAndPassword,signInWithEmailAndPassword,
+ onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "YOUR_API_KEY",
+ authDomain: "YOUR_AUTH_DOMAIN",
+ projectId: "YOUR_PROJECT_ID",
+ storageBucket: "YOUR_STORAGE_BUCKET",
+ messagingSenderId: "YOUR_SENDER_ID",
+ appId: "YOUR_APP_ID"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const provider=new GoogleAuthProvider();
+
+const $=id=>document.getElementById(id);
+const status=msg=>$("status").textContent=msg;
+
+$("google").onclick=async()=>{
+ try{await signInWithPopup(auth,provider)}
+ catch(e){status(e.message)}
+};
+
+$("signup").onclick=async()=>{
+ try{
+ await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);
+ }catch(e){status(e.message)}
+};
+
+$("signin").onclick=async()=>{
+ try{
+ await signInWithEmailAndPassword(auth,$("email").value,$("password").value);
+ }catch(e){status(e.message)}
+};
+
+onAuthStateChanged(auth,user=>{
+ $("login").style.display=user?"none":"block";
+ $("invite").style.display=user?"block":"none";
+ $("chat").style.display="none";
+ status(user?"Signed in. Enter your invite code.":"Please sign in.");
+});
+
+$("verify").onclick=()=>{
+ status("Invite verification will be connected securely in the next step.");
+};
+
+$("logout").onclick=()=>signOut(auth);
+</script>
+</body>
+</html>
