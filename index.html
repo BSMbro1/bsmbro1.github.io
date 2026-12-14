@@ -724,7 +724,7 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
     <textarea id="ratingReview" maxlength="500"
      placeholder="If you rate below 7, tell me what needs improvement..."></textarea>
     <div class="field-hint" id="reviewHint">
-     Required for ratings from 1 to 6. Optional for ratings from 7 to 10.
+     Select a rating to see whether a written review is required.
     </div>
    </div>
   </div>
@@ -907,14 +907,19 @@ function meaningfulCharacters(value) {
 }
 
 function updateReviewRequirement() {
- const required = selectedRating > 0 && selectedRating < 7;
+ const hasRating = selectedRating >= 1 && selectedRating <= 10;
+ const required = hasRating && selectedRating < 7;
 
  ratingReviewInput.required = required;
- reviewRequiredMark.textContent = required ? "(Required)" : "(Optional)";
+ reviewRequiredMark.textContent = !hasRating
+  ? "(Select a rating first)"
+  : required ? "(Required)" : "(Optional)";
 
- reviewHint.textContent = required
-  ? "Please explain what needs improvement. At least 10 meaningful characters."
-  : "A written review is optional for ratings 7–10.";
+ reviewHint.textContent = !hasRating
+  ? "Select a rating to see whether a written review is required."
+  : required
+   ? "Please explain what needs improvement. At least 10 meaningful characters."
+   : "You can submit ratings 7–10 without writing a review.";
 }
 
 function selectRating(rating) {
