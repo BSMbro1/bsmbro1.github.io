@@ -91,6 +91,21 @@ footer{margin-top:30px;background:#05081666;border-top:1px solid #30466f}
 @media(max-width:720px){main{padding:30px 15px 45px}.game{padding:19px}.games{gap:15px}}
 @media(hover:none){.game:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Compact mobile navigation and game cards */
+@media(max-width:720px){
+  .nav{display:flex;flex-direction:row;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+  .nav nav{display:flex;flex:1 1 100%;width:100%;gap:12px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:3px 0 8px}
+  main{padding:22px 14px 42px}
+  h1{font-size:clamp(2.5rem,12vw,4rem);line-height:1.02}
+  .lead{font-size:.98rem;line-height:1.6}
+  .games{grid-template-columns:minmax(0,1fr);gap:13px;margin-top:18px}
+  .game{padding:16px;border-radius:17px}
+  .game h2{font-size:1.12rem}
+  .arcade-tools{padding:11px;gap:8px}
+  .btn{padding:10px 13px;font-size:.9rem}
+}
+@media(max-width:380px){main{padding-left:11px;padding-right:11px}.game{padding:14px}}
 </style><style id="exam-lockdown-styles">
 html.exam-lockdown-active, html.exam-lockdown-active body {
   margin:0!important; min-height:100%!important; background:#050914!important;
