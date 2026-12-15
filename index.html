@@ -323,6 +323,37 @@ footer{
  h1{letter-spacing:-2px}
  .star{font-size:1.7rem;padding:3px}
 }
+
+/* Cleaner, compact mobile layout */
+@media(max-width:700px){
+  .nav{display:flex;flex-direction:row;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+  .brand{font-size:1rem;white-space:nowrap}
+  nav{display:flex;flex:1 1 100%;width:100%;gap:5px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:2px 0 7px;scrollbar-width:thin}
+  nav a{flex:0 0 auto;padding:8px 10px;font-size:.78rem}
+  main{padding:18px 14px 42px}
+  section{margin-top:46px;scroll-margin-top:112px}
+  .hero{min-height:0;grid-template-columns:1fr;gap:20px;padding:20px 0}
+  h1{font-size:clamp(2.8rem,13vw,4.4rem);line-height:1.02;margin:18px 0 12px}
+  .lead{font-size:1rem;line-height:1.65}
+  .digital-clock{margin-top:14px;padding:11px 15px}
+  .clock-time{font-size:1.65rem;letter-spacing:2px}
+  .orbit-card{height:165px;max-width:190px}
+  .planet{font-size:4.3rem}
+  .actions{gap:8px;margin-top:18px}
+  .actions .btn{padding:11px 13px;font-size:.88rem}
+  .section-title{font-size:1.65rem;margin-bottom:14px}
+  .panel{padding:18px;border-radius:17px}
+  .interest,.fact,.gallery-card{padding:16px;border-radius:15px}
+  .interest-grid,.fact-grid,.gallery-grid,.friends-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .friend-lock{padding:18px}
+  #topBtn{width:42px;height:42px;right:12px;bottom:12px}
+}
+@media(max-width:380px){
+  .nav{padding-left:11px;padding-right:11px}
+  main{padding-left:11px;padding-right:11px}
+  .actions .btn{font-size:.82rem;padding:10px 11px}
+  .clock-time{font-size:1.45rem}
+}
 </style>
 <style id="exam-lockdown-styles">
 html.exam-lockdown-active, html.exam-lockdown-active body {
