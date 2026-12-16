@@ -612,77 +612,36 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
 <section id="friends">
   <h2 class="section-title">My <span>Friends</span> 👥</h2>
   <p class="lead" style="margin-top:-8px;margin-bottom:22px">
-    Enter a friend's code to reveal their profile photo. 🔐
+    The people who make the memories. 😎
   </p>
-
   <style>
-    .friend-lock{max-width:430px;margin:0 auto;padding:24px;border:1px solid var(--border);border-radius:22px;background:var(--panel);text-align:center}
-    .friend-lock-avatar{width:150px;height:150px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:#0b172b;border:2px dashed #49617f;color:#8da4c2;font-size:4.5rem;overflow:hidden}
-    .friend-lock-avatar.has-photo{width:100%;height:auto;min-height:0;aspect-ratio:auto;border:0;border-radius:14px;background:transparent;overflow:visible;display:flex;justify-content:center;align-items:center}
-    .friend-lock-avatar img{display:block;width:auto;height:auto;max-width:100%;max-height:420px;object-fit:contain;border-radius:12px}
-    .friend-lock input{width:100%;padding:13px 14px;margin:4px 0 12px;border:1px solid var(--border);border-radius:12px;background:#081326;color:var(--text);font:inherit}
-    .friend-lock button{width:100%;cursor:pointer}
-    #friendLockMessage{min-height:24px;margin:12px 0 0;color:var(--cyan)}
-    #friendUnlockedName{margin:8px 0 2px;color:#ffff00}
-    #friendUnlockedNickname{margin:0;color:var(--cyan);font-weight:700}
+    .friends-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .friend-card{min-width:0;overflow:hidden;padding:14px;border:1px solid var(--border);border-radius:18px;background:var(--panel);text-align:center}
+    .friend-card img{display:block;width:100%;height:230px;object-fit:contain;border-radius:12px;background:#081326}
+    .friend-card h3{margin:12px 0 4px;color:var(--text)}
+    .friend-card p{margin:0;color:var(--cyan);font-weight:700}
+    @media(max-width:700px){.friends-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.friend-card{padding:9px}.friend-card img{height:180px}}
+    @media(max-width:390px){.friends-grid{grid-template-columns:1fr}.friend-card img{height:240px}}
   </style>
-
-  <div class="friend-lock">
-    <div class="friend-lock-avatar" id="friendLockAvatar" aria-label="Locked empty profile">?</div>
-    <label for="friendCode" style="display:block;margin-bottom:8px;font-weight:700">Enter friend code</label>
-    <input id="friendCode" type="password" placeholder="Enter your code..." autocomplete="off">
-    <button class="btn" id="unlockFriendButton" type="button">Unlock profile 🔓</button>
-    <p id="friendLockMessage" role="status" aria-live="polite">Your friend's photo will appear here.</p>
-    <div id="friendUnlockedDetails" hidden>
-      <h3 id="friendUnlockedName"></h3>
-      <p id="friendUnlockedNickname"></p>
-    </div>
+  <div class="friends-grid">
+    <article class="friend-card"><img src="friends/WhatsApp%20Image%202026-11-19%20at%207.50.06%20PM.jpeg" alt="Milan" loading="lazy"><h3>Milan</h3><p>“Tommy”</p></article>
+    <article class="friend-card"><img src="friends/WhatsApp%20Image%202026-11-19%20at%209.45.48%20PM.jpeg" alt="Bhuvan PT" loading="lazy"><h3>Bhuvan PT</h3><p>“BPT”</p></article>
+    <article class="friend-card"><img src="friends/Screenshot%202026-11-19%20204039.png" alt="Rajendra" loading="lazy"><h3>Rajendra</h3><p>“Mitochondria”</p></article>
+    <article class="friend-card"><img src="friends/IMG_20261120_080910.jpg" alt="Naithik" loading="lazy"><h3>Naithik</h3><p>“Gattu”</p></article>
+    <article class="friend-card"><img src="friends/IMG_20261120_081007.jpg" alt="Ananthesh" loading="lazy"><h3>Ananthesh</h3><p>“Firefox Teesh”</p></article>
+    <article class="friend-card"><img src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_03%20PM.webp" alt="Arsh" loading="lazy"><h3>Arsh</h3><p>“Butterfly”</p></article>
+    <article class="friend-card"><img src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_15%20PM.webp" alt="Manvith" loading="lazy"><h3>Manvith</h3><p>“Messi Jr”</p></article>
+    <article class="friend-card"><img src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_20%20PM.webp" alt="Shankar" loading="lazy"><h3>Shankar</h3><p>“Kvana”</p></article>
+    <article class="friend-card"><img src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_28%20PM.webp" alt="Siddharth" loading="lazy"><h3>Siddharth</h3><p>“SS Mall”</p></article>
+    <article class="friend-card"><img src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_34%20PM.webp" alt="Vamshi" loading="lazy"><h3>Vamshi</h3><p>“Bot MC Gaming Channel”</p></article>
+    <article class="friend-card"><img src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_40%20PM.webp" alt="Vinay" loading="lazy"><h3>Vinay</h3><p>“Bad Ramos”</p></article>
+    <article class="friend-card"><img src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_46%20PM.webp?v=2" alt="Tejas SM" loading="lazy"><h3>Tejas SM</h3><p>“Bengaluru”</p></article>
+    <article class="friend-card"><img src="friends/PHO00078.JPG" alt="Friend 13" loading="lazy"><h3>Friend 13</h3><p>Nickname to be added</p></article>
+    <article class="friend-card"><img src="friends/PHO00080.JPG" alt="Friend 14" loading="lazy"><h3>Friend 14</h3><p>Nickname to be added</p></article>
+    <article class="friend-card"><img src="friends/PHO00086.JPG" alt="Friend 15" loading="lazy"><h3>Friend 15</h3><p>Nickname to be added</p></article>
+    <article class="friend-card"><img src="friends/PHO00091.JPG" alt="Friend 16" loading="lazy"><h3>Friend 16</h3><p>Nickname to be added</p></article>
+    <article class="friend-card"><img src="friends/PHO00097.JPG" alt="Friend 17" loading="lazy"><h3>Friend 17</h3><p>Nickname to be added</p></article>
   </div>
-
-  <script>
-    // Add future friends by adding another entry to this list.
-    const friendProfiles = [
-      {code:"milanversatti",name:"Milan",nickname:"Tommy",photo:"friends/WhatsApp%20Image%202026-11-19%20at%207.50.06%20PM.jpeg"},
-      {code:"sinchu2026",name:"Bhuvan PT",nickname:"BPT",photo:"friends/WhatsApp%20Image%202026-11-19%20at%209.45.48%20PM.jpeg"},
-      {code:"andhrapradesh",name:"Rajendra",nickname:"Mitochondria",photo:"friends/Screenshot%202026-11-19%20204039.png"},
-      {code:"textilesgattu",name:"Naithik",nickname:"Gattu",photo:"friends/IMG_20261120_080910.jpg"},
-      {code:"medicalshop",name:"Ananthesh",nickname:"Firefox Teesh",photo:"friends/IMG_20261120_081007.jpg"},
-      {code:"arshadmetha",name:"Arsh",nickname:"Butterfly",photo:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_03%20PM.webp"},
-      {code:"messifan10",name:"Manvith",nickname:"Messi Jr",photo:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_15%20PM.webp"},
-      {code:"notshankar",name:"Shankar",nickname:"Kvana",photo:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_20%20PM.webp"},
-      {code:"toppersid",name:"Siddharth",nickname:"SS Mall",photo:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_28%20PM.webp"},
-      {code:"vanshimc",name:"Vamshi",nickname:"Bot MC Gaming Channel",photo:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_34%20PM.webp"},
-      {code:"pvsindhu",name:"Vinay",nickname:"Bad Ramos",photo:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_40%20PM.webp"},
-      {code:"9",name:"Tejas SM",nickname:"Bengaluru",photo:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_46%20PM.webp?v=2"}
-    ];
-    const friendCodeInput = document.getElementById("friendCode");
-    const friendUnlockButton = document.getElementById("unlockFriendButton");
-    const friendAvatar = document.getElementById("friendLockAvatar");
-    const friendMessage = document.getElementById("friendLockMessage");
-    const friendDetails = document.getElementById("friendUnlockedDetails");
-    function unlockFriendProfile(){
-      const enteredCode = friendCodeInput.value.trim().toLowerCase();
-      const profile = friendProfiles.find(friend => friend.code.toLowerCase() === enteredCode);
-      friendDetails.hidden = true;
-      friendAvatar.classList.remove("has-photo");
-      friendAvatar.textContent = "?";
-      if(!profile){
-        friendMessage.textContent = "Code not recognised. Try again!";
-        return;
-      }
-      const photo = document.createElement("img");
-      photo.src = profile.photo;
-      photo.alt = profile.name;
-      friendAvatar.replaceChildren(photo);
-      friendAvatar.classList.add("has-photo");
-      document.getElementById("friendUnlockedName").textContent = profile.name;
-      document.getElementById("friendUnlockedNickname").textContent = "“" + profile.nickname + "”";
-      friendDetails.hidden = false;
-      friendMessage.textContent = "Profile unlocked! 🎉";
-    }
-    friendUnlockButton.addEventListener("click",unlockFriendProfile);
-    friendCodeInput.addEventListener("keydown",event=>{if(event.key==="Enter")unlockFriendProfile()});
-  </script>
 </section>
 
 <section id="facts">
