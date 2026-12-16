@@ -333,6 +333,15 @@ footer{
 
 /* Cleaner, compact mobile layout */
 @media(max-width:700px){
+  /* Keep the hero name readable on mobile; avoid gradient text clipping. */
+  .hero h1 .gradient{
+    display:inline;
+    background:none!important;
+    color:var(--cyan)!important;
+    -webkit-text-fill-color:var(--cyan)!important;
+    -webkit-background-clip:border-box!important;
+    background-clip:border-box!important;
+  }
   .nav{display:flex;flex-direction:row;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
   .brand{font-size:1rem;white-space:nowrap}
   nav{display:flex;flex:1 1 100%;width:100%;gap:5px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:2px 0 7px;scrollbar-width:thin}
