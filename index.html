@@ -641,6 +641,29 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
     @media(max-width:700px){.friends-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.friend-card{padding:9px}.friend-card img{height:180px}}
     @media(max-width:390px){.friends-grid{grid-template-columns:1fr}.friend-card img{height:240px}}
   </style>
+  <style>
+    #friends .friends-grid{display:none;grid-template-columns:minmax(0,1fr);max-width:420px;margin:22px auto 0}
+    #friends .friends-grid.show-profile{display:grid}
+    #friends .friend-card{display:none;min-width:0;overflow:hidden;padding:14px;border:1px solid var(--border);border-radius:18px;background:var(--panel);text-align:center}
+    #friends .friend-card.active-profile{display:block}
+    #friends .friend-card img{display:block;width:100%;height:clamp(230px,55vw,420px);object-fit:contain;border-radius:12px;background:#081326}
+    #friends .friend-card.rotate-photo img{transform:rotate(90deg) scale(.75);transform-origin:center}
+    #friends .friend-card h3,#friends .friend-card p{display:none!important}
+    #friends .friend-code-panel{max-width:420px;margin:0 auto;padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--panel);text-align:center}
+    #friends .friend-code-panel label{display:block;margin-bottom:12px;font-weight:800;color:var(--cyan)}
+    #friends .friend-code-panel input{width:100%;padding:13px;border:1px solid #287db4;border-radius:10px;background:#081326;color:var(--text);font:inherit}
+    #friends .friend-code-panel button{margin:12px 5px 0}
+    #friends .friend-code-status{min-height:24px;margin:12px 0 0;color:var(--cyan);font-weight:700}
+  </style>
+  <div class="friend-code-panel">
+    <label for="friendUniqueCode">🔒 Enter your unique code to view your photo</label>
+    <form id="friendCodeForm">
+      <input id="friendUniqueCode" type="password" autocomplete="off" placeholder="Enter unique code" aria-label="Unique friend code" required>
+      <button class="btn primary" type="submit">View my photo</button>
+    </form>
+    <p class="friend-code-status" id="friendCodeStatus" role="status" aria-live="polite"></p>
+    <button class="btn secondary" id="friendCodeReset" type="button" hidden>Lock photo</button>
+  </div>
   <div class="friends-grid">
     <article class="friend-card rotate-photo"><img hidden src="friends/PHO00091.JPG" alt="Advik" loading="lazy"><h3>Advik</h3><p>“Kivda”</p></article>
     <article class="friend-card"><img hidden src="friends/IMG_20261120_081007.jpg" alt="Ananthesh" loading="lazy"><h3>Ananthesh</h3><p>“Firefox Teesh”</p></article>
@@ -663,14 +686,6 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
     <article class="friend-card"><img hidden src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_34%20PM.webp" alt="Vamshi" loading="lazy"><h3>Vamshi</h3><p>“Bot MC Gaming Channel”</p></article>
     <article class="friend-card"><img hidden src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_40%20PM.webp" alt="Vinay" loading="lazy"><h3>Vinay</h3><p>“Bad Ramos”</p></article>
   </div>
-<style>
-#friends .friend-card img[hidden]{display:none!important}
-#friends .photo-reveal{width:100%;height:230px;border:1px solid #263957;border-radius:12px;background:#081326;color:#00e5ff;font:inherit;cursor:pointer}
-#friends .photo-reveal input{width:85%;padding:9px;border-radius:8px}
-#friends .photo-reveal[hidden]{display:none!important}
-@media(max-width:700px){#friends .photo-reveal{height:180px}}
-@media(max-width:390px){#friends .photo-reveal{height:240px}}
-</style>
 <script>
 const FRIEND_CODES = {
  "Advik":"3001advik",
@@ -694,44 +709,49 @@ const FRIEND_CODES = {
  "Vamshi":"0505vamshi",
  "Vinay":"2308vinay"
 };
-document.querySelectorAll('#friends .friend-card').forEach(card=>{
- const img=card.querySelector('img');
- const name=card.querySelector('h3')?.textContent.trim();
- if(!img||!name)return;
- const expectedCode=FRIEND_CODES[name];
- const form=document.createElement('form');
- form.className='photo-reveal';
- form.style.display='flex';
- form.style.flexDirection='column';
- form.style.alignItems='center';
- form.style.justifyContent='center';
- form.style.gap='10px';
- const label=document.createElement('label');
- label.textContent='🔒 Enter your personal code';
- const input=document.createElement('input');
- input.type='password';
- input.autocomplete='off';
- input.placeholder='Enter code';
- input.setAttribute('aria-label','Personal code for '+name);
- const button=document.createElement('button');
- button.type='submit';
- button.textContent='Reveal photo';
- const status=document.createElement('span');
- status.setAttribute('role','status');
- form.append(label,input,button,status);
- img.before(form);
- form.addEventListener('submit',e=>{
-  e.preventDefault();
-  if(expectedCode && input.value.trim()===expectedCode){
-   img.hidden=false;
-   form.hidden=true;
-   form.style.display='none';
-  }else{
-   status.textContent=expectedCode ? 'Incorrect code. Try again.' : 'Code not set for this friend yet.';
-   input.select();
-  }
+const friendCards=[...document.querySelectorAll('#friends .friend-card')];
+const friendGrid=document.querySelector('#friends .friends-grid');
+const friendCodeForm=document.getElementById('friendCodeForm');
+const friendCodeInput=document.getElementById('friendUniqueCode');
+const friendCodeStatus=document.getElementById('friendCodeStatus');
+const friendCodeReset=document.getElementById('friendCodeReset');
+
+function lockFriendProfile(){
+ friendCards.forEach(card=>{
+  card.classList.remove('active-profile');
+  const img=card.querySelector('img');
+  if(img)img.hidden=true;
  });
+ friendGrid.classList.remove('show-profile');
+ friendCodeInput.value='';
+ friendCodeStatus.textContent='';
+ friendCodeReset.hidden=true;
+ friendCodeInput.focus();
+}
+friendCodeForm.addEventListener('submit',event=>{
+ event.preventDefault();
+ const enteredCode=friendCodeInput.value.trim();
+ const matchingName=Object.keys(FRIEND_CODES).find(name=>FRIEND_CODES[name]===enteredCode);
+ if(!matchingName){
+  lockFriendProfile();
+  friendCodeStatus.textContent='❌ Invalid code. Please check your unique code.';
+  friendCodeInput.focus();
+  return;
+ }
+ const matchingCard=friendCards.find(card=>card.querySelector('h3')?.textContent.trim()===matchingName);
+ if(!matchingCard){
+  friendCodeStatus.textContent='This profile is currently unavailable.';
+  return;
+ }
+ lockFriendProfile();
+ const image=matchingCard.querySelector('img');
+ image.hidden=false;
+ matchingCard.classList.add('active-profile');
+ friendGrid.classList.add('show-profile');
+ friendCodeStatus.textContent='✅ Your photo is unlocked.';
+ friendCodeReset.hidden=false;
 });
+friendCodeReset.addEventListener('click',lockFriendProfile);
 </script>
 </section>
 
