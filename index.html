@@ -634,9 +634,7 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
     .friends-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
     .friend-card{min-width:0;overflow:hidden;padding:14px;border:1px solid var(--border);border-radius:18px;background:var(--panel);text-align:center}
     .friend-card img{display:block;width:100%;height:230px;object-fit:contain;border-radius:12px;background:#081326}
-    .friend-card:nth-child(13) img,
-    .friend-card:nth-child(15) img,
-    .friend-card:nth-child(16) img{transform:rotate(90deg) scale(.75);transform-origin:center;}
+    .friend-card.rotate-photo img{transform:rotate(90deg) scale(.75);transform-origin:center;}
 
     .friend-card h3{margin:12px 0 4px;color:var(--text)}
     .friend-card p{margin:0;color:var(--cyan);font-weight:700}
@@ -644,23 +642,26 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
     @media(max-width:390px){.friends-grid{grid-template-columns:1fr}.friend-card img{height:240px}}
   </style>
   <div class="friends-grid">
-    <article class="friend-card"><img hidden src="friends/WhatsApp%20Image%202026-11-19%20at%207.50.06%20PM.jpeg" alt="Milan" loading="lazy"><h3>Milan</h3><p>“Tommy”</p></article>
-    <article class="friend-card"><img hidden src="friends/WhatsApp%20Image%202026-11-19%20at%209.45.48%20PM.jpeg" alt="Bhuvan PT" loading="lazy"><h3>Bhuvan PT</h3><p>“BPT”</p></article>
-    <article class="friend-card"><img hidden src="friends/Screenshot%202026-11-19%20204039.png" alt="Rajendra" loading="lazy"><h3>Rajendra</h3><p>“Mitochondria”</p></article>
-    <article class="friend-card"><img hidden src="friends/IMG_20261120_080910.jpg" alt="Naithik" loading="lazy"><h3>Naithik</h3><p>“Gattu”</p></article>
+    <article class="friend-card rotate-photo"><img hidden src="friends/PHO00091.JPG" alt="Advik" loading="lazy"><h3>Advik</h3><p>“Kivda”</p></article>
     <article class="friend-card"><img hidden src="friends/IMG_20261120_081007.jpg" alt="Ananthesh" loading="lazy"><h3>Ananthesh</h3><p>“Firefox Teesh”</p></article>
     <article class="friend-card"><img hidden src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_03%20PM.webp" alt="Arsh" loading="lazy"><h3>Arsh</h3><p>“Butterfly”</p></article>
-    <article class="friend-card"><img hidden src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_15%20PM.webp" alt="Manvith" loading="lazy"><h3>Manvith</h3><p>“Messi Jr”</p></article>
+    <article class="friend-card"><img hidden src="friends/WhatsApp%20Image%202026-11-19%20at%209.45.48%20PM.jpeg" alt="Bhuvan PT" loading="lazy"><h3>Bhuvan PT</h3><p>“BPT”</p></article>
+    <article class="friend-card"><img hidden src="friends/PHO00049%20-%20Copy%20-%20Copy.JPG" alt="Gagana" loading="lazy"><h3>Gagana</h3></article>
+    <article class="friend-card"><img hidden src="friends/WhatsApp%20Image%202026-11-19%20at%207.50.06%20PM.jpeg" alt="Milan" loading="lazy"><h3>Milan</h3><p>“Tommy”</p></article>
+    <article class="friend-card"><img hidden src="friends/IMG_20261120_080910.jpg" alt="Naithik" loading="lazy"><h3>Naithik</h3><p>“Gattu”</p></article>
+    <article class="friend-card"><img hidden src="friends/Snapchat-1537562832.jpg" alt="Padmashree" loading="lazy"><h3>Padmashree</h3></article>
+    <article class="friend-card"><img hidden src="friends/Screenshot%202026-11-19%20204039.png" alt="Rajendra" loading="lazy"><h3>Rajendra</h3><p>“Mitochondria”</p></article>
+    <article class="friend-card"><img hidden src="friends/PHO00049%20-%20Copy.JPG" alt="Reya" loading="lazy"><h3>Reya</h3></article>
+    <article class="friend-card"><img hidden src="friends/Snapchat-31467535.jpg" alt="Saanvi" loading="lazy"><h3>Saanvi</h3></article>
+    <article class="friend-card rotate-photo"><img hidden src="friends/PHO00078.JPG" alt="Samarth" loading="lazy"><h3>Samarth</h3><p>“Sammu”</p></article>
     <article class="friend-card"><img hidden src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_20%20PM.webp" alt="Shankar" loading="lazy"><h3>Shankar</h3><p>“Kvana”</p></article>
+    <article class="friend-card"><img hidden src="friends/PHO00097.JPG" alt="Shravan MP" loading="lazy"><h3>Shravan MP</h3><p>“GT 650”</p></article>
     <article class="friend-card"><img hidden src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_28%20PM.webp" alt="Siddharth" loading="lazy"><h3>Siddharth</h3><p>“SS Mall”</p></article>
+    <article class="friend-card rotate-photo"><img hidden src="friends/PHO00086.JPG" alt="Syed Hadi" loading="lazy"><h3>Syed Hadi</h3><p>“Archery”</p></article>
+    <article class="friend-card"><img hidden src="friends/PHO00080.JPG" alt="Tejas Nayaka" loading="lazy"><h3>Tejas Nayaka</h3><p>“Topper”</p></article>
+    <article class="friend-card"><img hidden src="friends/DSC01232.JPG?v=1" alt="Tejas SM" loading="lazy"><h3>Tejas SM</h3><p>“Bengaluru”</p></article>
     <article class="friend-card"><img hidden src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_34%20PM.webp" alt="Vamshi" loading="lazy"><h3>Vamshi</h3><p>“Bot MC Gaming Channel”</p></article>
     <article class="friend-card"><img hidden src="friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_40%20PM.webp" alt="Vinay" loading="lazy"><h3>Vinay</h3><p>“Bad Ramos”</p></article>
-    <article class="friend-card"><img hidden src="friends/DSC01232.JPG?v=1" alt="Tejas SM" loading="lazy"><h3>Tejas SM</h3><p>“Bengaluru”</p></article>
-    <article class="friend-card"><img hidden src="friends/PHO00078.JPG" alt="Samarth" loading="lazy"><h3>Samarth</h3><p>“Sammu”</p></article>
-    <article class="friend-card"><img hidden src="friends/PHO00080.JPG" alt="Tejas Nayaka" loading="lazy"><h3>Tejas Nayaka</h3><p>“Topper”</p></article>
-    <article class="friend-card"><img hidden src="friends/PHO00086.JPG" alt="Syed Hadi" loading="lazy"><h3>Syed Hadi</h3><p>“Archery”</p></article>
-    <article class="friend-card"><img hidden src="friends/PHO00091.JPG" alt="Advik" loading="lazy"><h3>Advik</h3><p>“Kivda”</p></article>
-    <article class="friend-card"><img hidden src="friends/PHO00097.JPG" alt="Shravan MP" loading="lazy"><h3>Shravan MP</h3><p>“GT 650”</p></article>
   </div>
 <style>
 #friends .friend-card img[hidden]{display:none!important}
