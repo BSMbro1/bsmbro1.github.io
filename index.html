@@ -641,26 +641,27 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
   <div class="friends-grid" id="friendsGrid"></div>
 <script>
 const FRIEND_PROFILES = [
- {name:"Advik",code:"3001advik",nickname:"Kivda",image:"friends/PHO00091.JPG",rotate:true},
- {name:"Ananthesh",code:"2003ananthesh",nickname:"Medical Shop",image:"friends/IMG_20261120_081007.jpg"},
- {name:"Arsh",code:"0306arsh",nickname:"Butterfly",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_03%20PM.webp"},
- {name:"Bhuvan PT",code:"2bhuvan2",nickname:"",image:"friends/WhatsApp%20Image%202026-11-19%20at%209.45.48%20PM.jpeg"},
- {name:"Gagana Akka",code:"27gagana",nickname:"",image:"friends/PHO00049%20-%20Copy%20-%20Copy.JPG"},
- {name:"Milan",code:"abcd",nickname:"",image:"friends/WhatsApp%20Image%202026-11-19%20at%207.50.06%20PM.jpeg"},
- {name:"Naithik",code:"1406naithik",nickname:"",image:"friends/IMG_20261120_080910.jpg"},
- {name:"Padmashree Akka",code:"2712padmashree",nickname:"",image:"friends/Snapchat-1537562832.jpg"},
- {name:"Rajendra",code:"2105rajendra",nickname:"Andhra Pradesh",image:"friends/Screenshot%202026-11-19%20204039.png"},
- {name:"Reya Akka",code:"1010reya",nickname:"",image:"friends/PHO00049%20-%20Copy.JPG"},
- {name:"Saanvi Akka",code:"0910saanvi",nickname:"",image:"friends/Snapchat-31467535.jpg"},
- {name:"Samarth",code:"1210samarth",nickname:"Sammu",image:"friends/PHO00078.JPG",rotate:true},
- {name:"Shankar",code:"0711shankar",nickname:"Kvana",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_20%20PM.webp",rotateLeft:true},
- {name:"Shravan MP",code:"2707shravan",nickname:"GT 650",image:"friends/PHO00097.JPG"},
- {name:"Sidharth",code:"2810sidharth",nickname:"SS Mall",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_28%20PM.webp",rotateLeft:true},
- {name:"Syed Hadi",code:"3008syed",nickname:"Archery",image:"friends/PHO00086.JPG",rotate:true},
- {name:"Tejas Nayaka",code:"0505tejas",nickname:"Topper",image:"friends/PHO00080.JPG"},
- {name:"Tejas SM",code:"9tejas9",nickname:"Bengaluru",image:"friends/DSC01232.JPG?v=1"},
- {name:"Vamshi",code:"0505vamshi",nickname:"Bot MC Gaming Channel",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_34%20PM.webp"},
- {name:"Vinay",code:"2308vinay",nickname:"Bad Ramos",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_40%20PM.webp"}
+ {name:"Advik",code:"3001advik",nickname:"Kivda 🐾",image:"friends/PHO00091.JPG",rotate:true},
+ {name:"Ananthesh",code:"2003ananthesh",nickname:"Firefox Teesh 🦊",image:"friends/IMG_20261120_081007.jpg"},
+ {name:"Arsh",code:"0306arsh",nickname:"ICSE 📚",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_03%20PM.webp"},
+ {name:"Bhuvan PT",code:"2bhuvan2",nickname:"BPT 🩺",image:"friends/WhatsApp%20Image%202026-11-19%20at%209.45.48%20PM.jpeg"},
+ {name:"Gagana Akka",code:"27gagana",nickname:"Gagzilla 🦖",image:"friends/PHO00049%20-%20Copy%20-%20Copy.JPG"},
+ {name:"Manvith",code:"1832manvith",nickname:"Manni 💵",image:"friends/Screenshot%202026-11-19%20203714.png"},
+ {name:"Milan",code:"abcd",nickname:"Tommy 🐶",image:"friends/WhatsApp%20Image%202026-11-19%20at%207.50.06%20PM.jpeg"},
+ {name:"Naithik",code:"1406naithik",nickname:"Gattu 👨‍👩‍👧‍👦",image:"friends/IMG_20261120_080910.jpg"},
+ {name:"Padmashree Akka",code:"2712padmashree",nickname:"Paddu 🫓",image:"friends/Snapchat-1537562832.jpg"},
+ {name:"Rajendra",code:"2105rajendra",nickname:"Mitochodria 🦠",image:"friends/Screenshot%202026-11-19%20204039.png"},
+ {name:"Reya Akka",code:"1010reya",nickname:"Riya 👩",image:"friends/PHO00049%20-%20Copy.JPG"},
+ {name:"Saanvi Akka",code:"0910saanvi",nickname:"Shawty 💅",image:"friends/Snapchat-31467535.jpg"},
+ {name:"Samarth",code:"1210samarth",nickname:"Sammu 🥰",image:"friends/PHO00078.JPG",rotate:true},
+ {name:"Shankar",code:"0711shankar",nickname:"Kvana 🐂",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_20%20PM.webp",rotateLeft:true},
+ {name:"Shravan MP",code:"2707shravan",nickname:"GT 650 🏍️",image:"friends/PHO00097.JPG"},
+ {name:"Sidharth",code:"2810sidharth",nickname:"SS Mall 🏬",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_28%20PM.webp",rotateLeft:true},
+ {name:"Syed Hadi",code:"3008syed",nickname:"Archery 🏹",image:"friends/PHO00086.JPG",rotate:true},
+ {name:"Tejas Nayaka",code:"0505tejas",nickname:"NOT Topper 🎓",image:"friends/PHO00080.JPG"},
+ {name:"Tejas SM",code:"9tejas9",nickname:"Bengaluru 👨‍❤️‍👨",image:"friends/DSC01232.JPG?v=1"},
+ {name:"Vamshi",code:"0505vamshi",nickname:"Bot MC Gaming Channel 🎮",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_34%20PM.webp"},
+ {name:"Vinay",code:"2308vinay",nickname:"Vinay Malhan ▶️",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_40%20PM.webp"}
 ];
 const friendsGrid=document.getElementById('friendsGrid');
 const friendCodeForm=document.getElementById('friendCodeForm');
