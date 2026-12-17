@@ -688,6 +688,7 @@ const friendCodeInput=document.getElementById('friendUniqueCode');
 const friendCodeStatus=document.getElementById('friendCodeStatus');
 const friendCodeReset=document.getElementById('friendCodeReset');
 const nicknameElements=new Map();
+const headingElements=new Map();
 const photoElements=new Map();
 const photoLockElements=new Map();
 
@@ -712,7 +713,8 @@ FRIEND_PROFILES.forEach(profile=>{
  photo.src='/'+profile.image;
  photoWrap.append(photoLock,photo);
  const heading=document.createElement('h3');
- heading.textContent=profile.name;
+ heading.textContent=profile.name.split('').map((char,index)=>char===' '?' ':index===0?char:'*').join('');
+ headingElements.set(profile.name,heading);
  const nickname=document.createElement('p');
  nickname.className='friend-nickname locked';
  nickname.textContent='🔒 Nickname locked';
@@ -724,6 +726,9 @@ FRIEND_PROFILES.forEach(profile=>{
 });
 
 function lockFriendNicknames(){
+ headingElements.forEach((element,name)=>{
+  element.textContent=name.split('').map((char,index)=>char===' '?' ':index===0?char:'*').join('');
+ });
  nicknameElements.forEach(element=>{
   element.textContent='🔒 Nickname locked';
   element.classList.add('locked');
@@ -743,6 +748,7 @@ friendCodeForm.addEventListener('submit',event=>{
   friendCodeInput.focus();
   return;
  }
+ headingElements.get(profile.name).textContent=profile.name;
  const nickname=nicknameElements.get(profile.name);
  nickname.textContent=profile.nickname ? 'Nickname: '+profile.nickname : 'Nickname not added yet.';
  nickname.classList.remove('locked');
