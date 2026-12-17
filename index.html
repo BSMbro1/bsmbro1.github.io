@@ -726,7 +726,7 @@ friendCodeForm.addEventListener('submit',event=>{
   FRIEND_PROFILES.forEach(profile=>{
    headingElements.get(profile.name).textContent=profile.name;
    const nickname=nicknameElements.get(profile.name);
-   nickname.textContent=profile.nickname ? 'Nickname: '+profile.nickname : 'Nickname not added yet.';
+   nickname.textContent=profile.nickname ? '"'+profile.nickname+'"' : '';
    nickname.classList.remove('locked');
    photoElements.get(profile.name).hidden=false;
    photoLockElements.get(profile.name).hidden=true;
@@ -744,7 +744,7 @@ friendCodeForm.addEventListener('submit',event=>{
  }
  headingElements.get(profile.name).textContent=profile.name;
  const nickname=nicknameElements.get(profile.name);
- nickname.textContent=profile.nickname ? 'Nickname: '+profile.nickname : 'Nickname not added yet.';
+ nickname.textContent=profile.nickname ? '"'+profile.nickname+'"' : '';
  nickname.classList.remove('locked');
  photoElements.get(profile.name).hidden=false;
  photoLockElements.get(profile.name).hidden=true;
