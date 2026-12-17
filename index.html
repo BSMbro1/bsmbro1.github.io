@@ -631,66 +631,88 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
     The people who make the memories. 😎
   </p>
   <style>
-    #friends .friend-code-panel{max-width:420px;margin:0 auto;padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--panel);text-align:center}
+    #friends .friend-code-panel{max-width:420px;margin:0 auto 24px;padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--panel);text-align:center}
     #friends .friend-code-panel label{display:block;margin-bottom:12px;font-weight:800;color:var(--cyan)}
     #friends .friend-code-panel input{width:100%;padding:13px;border:1px solid #287db4;border-radius:10px;background:#081326;color:var(--text);font:inherit}
     #friends .friend-code-panel button{margin:12px 5px 0}
     #friends .friend-code-status{min-height:24px;margin:12px 0 0;color:var(--cyan);font-weight:700}
-    #friends .friend-profile{display:block;max-width:420px;min-height:230px;margin:22px auto 0;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--panel);text-align:center}
-    #friends .friend-profile-placeholder{min-height:190px;display:grid;place-items:center;color:var(--muted);font-weight:800}
-    #friends .friend-profile img{display:block;width:100%;height:clamp(230px,55vw,420px);object-fit:contain;border-radius:12px;background:#081326}
-    #friends .friend-profile img[hidden],#friends .friend-profile-placeholder[hidden]{display:none!important}
-    #friends .friend-profile.rotate-photo img{transform:rotate(90deg) scale(.75);transform-origin:center}
+    #friends .friends-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    #friends .friend-card{overflow:hidden;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--border);text-align:center}
+    #friends .friend-photo{width:100%;aspect-ratio:1/1;object-fit:contain;display:block;border-radius:13px;background:#081326}
+    #friends .friend-photo.rotate-photo{transform:rotate(90deg) scale(.78)}
+    #friends .friend-card h3{margin:13px 0 8px;color:#FFFF00}
+    #friends .friend-nickname{min-height:24px;margin:0;color:var(--cyan);font-weight:750}
+    #friends .friend-nickname.locked{color:var(--muted)}
+    @media(max-width:700px){#friends .friends-grid{grid-template-columns:minmax(0,1fr);gap:12px}}
   </style>
   <div class="friend-code-panel">
-    <label for="friendUniqueCode">🔒 Enter your unique code to view your photo</label>
+    <label for="friendUniqueCode">🔒 Enter your unique code to reveal your nickname</label>
     <form id="friendCodeForm">
       <input id="friendUniqueCode" type="password" autocomplete="off" placeholder="Enter unique code" aria-label="Unique friend code" required>
-      <button class="btn primary" type="submit">View my photo</button>
+      <button class="btn primary" type="submit">Reveal my nickname</button>
     </form>
     <p class="friend-code-status" id="friendCodeStatus" role="status" aria-live="polite"></p>
-    <button class="btn secondary" id="friendCodeReset" type="button" hidden>Lock photo</button>
+    <button class="btn secondary" id="friendCodeReset" type="button" hidden>Lock nicknames</button>
   </div>
-  <div class="friend-profile" id="friendProfile">
-    <div class="friend-profile-placeholder" id="friendProfilePlaceholder">🔒 Enter your unique code to unlock your photo</div>
-    <img id="friendProfileImage" hidden alt="Your unlocked friend photo" loading="eager">
-  </div>
+  <div class="friends-grid" id="friendsGrid"></div>
 <script>
-const FRIEND_PROFILES = {
- "Advik":{code:"3001advik",image:"friends/PHO00091.JPG",rotate:true},
- "Ananthesh":{code:"2003ananthesh",image:"friends/IMG_20261120_081007.jpg"},
- "Arsh":{code:"0306arsh",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_03%20PM.webp"},
- "Bhuvan PT":{code:"2bhuvan2",image:"friends/WhatsApp%20Image%202026-11-19%20at%209.45.48%20PM.jpeg"},
- "Gagana Akka":{code:"27gagana",image:"friends/PHO00049%20-%20Copy%20-%20Copy.JPG"},
- "Milan":{code:"abcd",image:"friends/WhatsApp%20Image%202026-11-19%20at%207.50.06%20PM.jpeg"},
- "Naithik":{code:"1406naithik",image:"friends/IMG_20261120_080910.jpg"},
- "Padmashree Akka":{code:"2712padmashree",image:"friends/Snapchat-1537562832.jpg"},
- "Rajendra":{code:"2105rajendra",image:"friends/Screenshot%202026-11-19%20204039.png"},
- "Reya Akka":{code:"1010reya",image:"friends/PHO00049%20-%20Copy.JPG"},
- "Saanvi Akka":{code:"0910saanvi",image:"friends/Snapchat-31467535.jpg"},
- "Samarth":{code:"1210samarth",image:"friends/PHO00078.JPG",rotate:true},
- "Shankar":{code:"0711shankar",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_20%20PM.webp"},
- "Shravan MP":{code:"2707shravan",image:"friends/PHO00097.JPG"},
- "Siddharth":{code:"2810siddharth",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_28%20PM.webp"},
- "Syed Hadi":{code:"3008syed",image:"friends/PHO00086.JPG",rotate:true},
- "Tejas Nayaka":{code:"0505tejas",image:"friends/PHO00080.JPG"},
- "Tejas SM":{code:"9tejas9",image:"friends/DSC01232.JPG?v=1"},
- "Vamshi":{code:"0505vamshi",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_34%20PM.webp"},
- "Vinay":{code:"2308vinay",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_40%20PM.webp"}
-};
+const FRIEND_PROFILES = [
+ {name:"Advik",code:"3001advik",nickname:"Kivda",image:"friends/PHO00091.JPG",rotate:true},
+ {name:"Ananthesh",code:"2003ananthesh",nickname:"Medical Shop",image:"friends/IMG_20261120_081007.jpg"},
+ {name:"Arsh",code:"0306arsh",nickname:"Butterfly",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_03%20PM.webp"},
+ {name:"Bhuvan PT",code:"2bhuvan2",nickname:"",image:"friends/WhatsApp%20Image%202026-11-19%20at%209.45.48%20PM.jpeg"},
+ {name:"Gagana Akka",code:"27gagana",nickname:"",image:"friends/PHO00049%20-%20Copy%20-%20Copy.JPG"},
+ {name:"Milan",code:"abcd",nickname:"",image:"friends/WhatsApp%20Image%202026-11-19%20at%207.50.06%20PM.jpeg"},
+ {name:"Naithik",code:"1406naithik",nickname:"",image:"friends/IMG_20261120_080910.jpg"},
+ {name:"Padmashree Akka",code:"2712padmashree",nickname:"",image:"friends/Snapchat-1537562832.jpg"},
+ {name:"Rajendra",code:"2105rajendra",nickname:"Andhra Pradesh",image:"friends/Screenshot%202026-11-19%20204039.png"},
+ {name:"Reya Akka",code:"1010reya",nickname:"",image:"friends/PHO00049%20-%20Copy.JPG"},
+ {name:"Saanvi Akka",code:"0910saanvi",nickname:"",image:"friends/Snapchat-31467535.jpg"},
+ {name:"Samarth",code:"1210samarth",nickname:"Sammu",image:"friends/PHO00078.JPG",rotate:true},
+ {name:"Shankar",code:"0711shankar",nickname:"Kvana",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_20%20PM.webp"},
+ {name:"Shravan MP",code:"2707shravan",nickname:"GT 650",image:"friends/PHO00097.JPG"},
+ {name:"Siddharth",code:"2810siddharth",nickname:"SS Mall",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_28%20PM.webp"},
+ {name:"Syed Hadi",code:"3008syed",nickname:"Archery",image:"friends/PHO00086.JPG",rotate:true},
+ {name:"Tejas Nayaka",code:"0505tejas",nickname:"Topper",image:"friends/PHO00080.JPG"},
+ {name:"Tejas SM",code:"9tejas9",nickname:"Bengaluru",image:"friends/DSC01232.JPG?v=1"},
+ {name:"Vamshi",code:"0505vamshi",nickname:"Bot MC Gaming Channel",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_34%20PM.webp"},
+ {name:"Vinay",code:"2308vinay",nickname:"Bad Ramos",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_40%20PM.webp"}
+];
+const friendsGrid=document.getElementById('friendsGrid');
 const friendCodeForm=document.getElementById('friendCodeForm');
 const friendCodeInput=document.getElementById('friendUniqueCode');
 const friendCodeStatus=document.getElementById('friendCodeStatus');
 const friendCodeReset=document.getElementById('friendCodeReset');
-const friendProfile=document.getElementById('friendProfile');
-const friendProfileImage=document.getElementById('friendProfileImage');
-const friendProfilePlaceholder=document.getElementById('friendProfilePlaceholder');
+const nicknameElements=new Map();
 
-function lockFriendProfile(){
- friendProfileImage.hidden=true;
- friendProfileImage.removeAttribute('src');
- friendProfilePlaceholder.hidden=false;
- friendProfile.classList.remove('rotate-photo');
+FRIEND_PROFILES.forEach(profile=>{
+ const card=document.createElement('article');
+ card.className='friend-card';
+ const photo=document.createElement('img');
+ photo.className='friend-photo'+(profile.rotate?' rotate-photo':'');
+ photo.alt=profile.name+' photo';
+ photo.loading='lazy';
+ photo.decoding='async';
+ photo.onerror=()=>{
+  photo.onerror=null;
+  photo.src='https://raw.githubusercontent.com/BanadeshMalipatil/banadeshmalipatil.github.io/main/'+profile.image;
+ };
+ photo.src='/'+profile.image;
+ const heading=document.createElement('h3');
+ heading.textContent=profile.name;
+ const nickname=document.createElement('p');
+ nickname.className='friend-nickname locked';
+ nickname.textContent='🔒 Nickname locked';
+ card.append(photo,heading,nickname);
+ friendsGrid.appendChild(card);
+ nicknameElements.set(profile.name,nickname);
+});
+
+function lockFriendNicknames(){
+ nicknameElements.forEach(element=>{
+  element.textContent='🔒 Nickname locked';
+  element.classList.add('locked');
+ });
  friendCodeInput.value='';
  friendCodeStatus.textContent='';
  friendCodeReset.hidden=true;
@@ -698,38 +720,20 @@ function lockFriendProfile(){
 friendCodeForm.addEventListener('submit',event=>{
  event.preventDefault();
  const enteredCode=friendCodeInput.value.trim();
- const matchingProfile=Object.entries(FRIEND_PROFILES).find(([,profile])=>profile.code===enteredCode);
- if(!matchingProfile){
-  lockFriendProfile();
+ const profile=FRIEND_PROFILES.find(item=>item.code===enteredCode);
+ if(!profile){
   friendCodeStatus.textContent='❌ Invalid code. Please check your unique code.';
   friendCodeInput.focus();
   return;
  }
- const [name,profile]=matchingProfile;
- friendProfileImage.onerror=()=>{
-  friendProfileImage.onerror=null;
-  friendProfileImage.src='https://raw.githubusercontent.com/BanadeshMalipatil/banadeshmalipatil.github.io/main/'+profile.image;
-  friendProfileImage.onerror=()=>{
-   friendProfileImage.hidden=true;
-   friendProfilePlaceholder.hidden=false;
-   friendProfilePlaceholder.textContent='⚠️ This photo could not load. Please tell Banadesh which code you entered.';
-   friendCodeStatus.textContent='Photo file failed to load: '+profile.image;
-  };
- };
- friendProfileImage.onload=()=>{
-  friendProfilePlaceholder.hidden=true;
-  friendCodeStatus.textContent='✅ Your photo is unlocked.';
- };
- friendProfileImage.alt=name+' photo';
- friendProfileImage.hidden=false;
- friendProfilePlaceholder.hidden=true;
- friendProfilePlaceholder.textContent='🔒 Enter your unique code to unlock your photo';
- friendProfile.classList.toggle('rotate-photo',Boolean(profile.rotate));
- friendProfileImage.src='/'+profile.image;
- friendCodeStatus.textContent='Loading your photo...';
+ const nickname=nicknameElements.get(profile.name);
+ nickname.textContent=profile.nickname ? 'Nickname: '+profile.nickname : 'Nickname not added yet.';
+ nickname.classList.remove('locked');
+ friendCodeStatus.textContent='✅ '+profile.name+"'s nickname is unlocked.";
  friendCodeReset.hidden=false;
+ friendCodeInput.value='';
 });
-friendCodeReset.addEventListener('click',lockFriendProfile);
+friendCodeReset.addEventListener('click',lockFriendNicknames);
 </script>
 </section>
 
