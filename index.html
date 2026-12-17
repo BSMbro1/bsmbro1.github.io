@@ -734,6 +734,20 @@ function lockFriendNicknames(){
 friendCodeForm.addEventListener('submit',event=>{
  event.preventDefault();
  const enteredCode=friendCodeInput.value.trim();
+ if(enteredCode.toUpperCase()==='PAKISTAN'){
+  FRIEND_PROFILES.forEach(profile=>{
+   headingElements.get(profile.name).textContent=profile.name;
+   const nickname=nicknameElements.get(profile.name);
+   nickname.textContent=profile.nickname ? 'Nickname: '+profile.nickname : 'Nickname not added yet.';
+   nickname.classList.remove('locked');
+   photoElements.get(profile.name).hidden=false;
+   photoLockElements.get(profile.name).hidden=true;
+  });
+  friendCodeStatus.textContent='✅ Master code accepted. All 20 profiles are unlocked.';
+  friendCodeReset.hidden=false;
+  friendCodeInput.value='';
+  return;
+ }
  const profile=FRIEND_PROFILES.find(item=>item.code===enteredCode);
  if(!profile){
   friendCodeStatus.textContent='❌ Invalid code. Please check your unique code.';
