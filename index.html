@@ -733,8 +733,8 @@ function lockFriendNicknames(){
 }
 friendCodeForm.addEventListener('submit',event=>{
  event.preventDefault();
- const enteredCode=friendCodeInput.value.trim();
- if(enteredCode.toUpperCase()==='PAKISTAN'){
+ const enteredCode=friendCodeInput.value.trim().replace(/\\s+/g,'').toUpperCase();
+ if(enteredCode==='PAKISTAN'){
   FRIEND_PROFILES.forEach(profile=>{
    headingElements.get(profile.name).textContent=profile.name;
    const nickname=nicknameElements.get(profile.name);
@@ -743,12 +743,12 @@ friendCodeForm.addEventListener('submit',event=>{
    photoElements.get(profile.name).hidden=false;
    photoLockElements.get(profile.name).hidden=true;
   });
-  friendCodeStatus.textContent='✅ Master code accepted. All 20 profiles are unlocked.';
+  friendCodeStatus.textContent='✅ Master code accepted. All '+FRIEND_PROFILES.length+' profiles are unlocked.';
   friendCodeReset.hidden=false;
   friendCodeInput.value='';
   return;
  }
- const profile=FRIEND_PROFILES.find(item=>item.code===enteredCode);
+ const profile=FRIEND_PROFILES.find(item=>item.code.replace(/\\s+/g,'').toUpperCase()===enteredCode);
  if(!profile){
   friendCodeStatus.textContent='❌ Invalid code. Please check your unique code.';
   friendCodeInput.focus();
