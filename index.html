@@ -706,12 +706,27 @@ friendCodeForm.addEventListener('submit',event=>{
   return;
  }
  const [name,profile]=matchingProfile;
- friendProfileImage.src=profile.image;
+ friendProfileImage.onerror=()=>{
+  friendProfileImage.onerror=null;
+  friendProfileImage.src='https://raw.githubusercontent.com/BanadeshMalipatil/banadeshmalipatil.github.io/main/'+profile.image;
+  friendProfileImage.onerror=()=>{
+   friendProfileImage.hidden=true;
+   friendProfilePlaceholder.hidden=false;
+   friendProfilePlaceholder.textContent='⚠️ This photo could not load. Please tell Banadesh which code you entered.';
+   friendCodeStatus.textContent='Photo file failed to load: '+profile.image;
+  };
+ };
+ friendProfileImage.onload=()=>{
+  friendProfilePlaceholder.hidden=true;
+  friendCodeStatus.textContent='✅ Your photo is unlocked.';
+ };
  friendProfileImage.alt=name+' photo';
  friendProfileImage.hidden=false;
  friendProfilePlaceholder.hidden=true;
+ friendProfilePlaceholder.textContent='🔒 Enter your unique code to unlock your photo';
  friendProfile.classList.toggle('rotate-photo',Boolean(profile.rotate));
- friendCodeStatus.textContent='✅ Your photo is unlocked.';
+ friendProfileImage.src='/'+profile.image;
+ friendCodeStatus.textContent='Loading your photo...';
  friendCodeReset.hidden=false;
 });
 friendCodeReset.addEventListener('click',lockFriendProfile);
