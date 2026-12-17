@@ -672,17 +672,64 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
 @media(max-width:390px){#friends .photo-reveal{height:240px}}
 </style>
 <script>
+const FRIEND_CODES = {
+ "Advik":"3001advik",
+ "Ananthesh":"2003ananthesh",
+ "Arsh":"0306arsh",
+ "Bhuvan PT":"2bhuvan2",
+ "Gagana":"27gagana",
+ "Milan":"abcd",
+ "Padmashree":"2712padmashree",
+ "Rajendra":"2105rajendra",
+ "Reya":"1010reya",
+ "Saanvi":"0910saanvi",
+ "Samarth":"1210samarth",
+ "Shankar":"0711shankar",
+ "Shravan MP":"2707shravan",
+ "Siddharth":"2810siddharth",
+ "Syed Hadi":"3008syed",
+ "Tejas Nayaka":"0505tejas",
+ "Tejas SM":"9tejas9",
+ "Vamshi":"0505vamshi",
+ "Vinay":"2308vinay"
+};
 document.querySelectorAll('#friends .friend-card').forEach(card=>{
- const img=card.querySelector('img'), name=card.querySelector('h3').textContent.trim();
- if(!img)return;
- const form=document.createElement('form');form.className='photo-reveal';
- form.style.display='flex';form.style.flexDirection='column';form.style.alignItems='center';form.style.justifyContent='center';form.style.gap='10px';
- const label=document.createElement('label');label.textContent='🔒 Enter name code';
- const input=document.createElement('input');input.placeholder='Name code';input.setAttribute('aria-label','Name code for '+name);
- const button=document.createElement('button');button.type='submit';button.textContent='Reveal photo';
- const status=document.createElement('span');status.setAttribute('role','status');
- form.append(label,input,button,status);img.before(form);
- form.addEventListener('submit',e=>{e.preventDefault();if(input.value.trim().toLowerCase()===name.toLowerCase()){img.hidden=false;form.hidden=true;form.style.display='none';}else status.textContent='Try the name shown below.';});
+ const img=card.querySelector('img');
+ const name=card.querySelector('h3')?.textContent.trim();
+ if(!img||!name)return;
+ const expectedCode=FRIEND_CODES[name];
+ const form=document.createElement('form');
+ form.className='photo-reveal';
+ form.style.display='flex';
+ form.style.flexDirection='column';
+ form.style.alignItems='center';
+ form.style.justifyContent='center';
+ form.style.gap='10px';
+ const label=document.createElement('label');
+ label.textContent='🔒 Enter your personal code';
+ const input=document.createElement('input');
+ input.type='password';
+ input.autocomplete='off';
+ input.placeholder='Enter code';
+ input.setAttribute('aria-label','Personal code for '+name);
+ const button=document.createElement('button');
+ button.type='submit';
+ button.textContent='Reveal photo';
+ const status=document.createElement('span');
+ status.setAttribute('role','status');
+ form.append(label,input,button,status);
+ img.before(form);
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(expectedCode && input.value.trim()===expectedCode){
+   img.hidden=false;
+   form.hidden=true;
+   form.style.display='none';
+  }else{
+   status.textContent=expectedCode ? 'Incorrect code. Try again.' : 'Code not set for this friend yet.';
+   input.select();
+  }
+ });
 });
 </script>
 </section>
