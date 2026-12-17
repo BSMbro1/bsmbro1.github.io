@@ -638,7 +638,11 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
     #friends .friend-code-status{min-height:24px;margin:12px 0 0;color:var(--cyan);font-weight:700}
     #friends .friends-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
     #friends .friend-card{overflow:hidden;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--border);text-align:center}
-    #friends .friend-photo{width:100%;aspect-ratio:1/1;object-fit:contain;display:block;border-radius:13px;background:#081326}
+    #friends .friend-photo-wrap{width:100%;aspect-ratio:1/1;display:grid;place-items:center;border-radius:13px;background:#081326;overflow:hidden}
+    #friends .friend-photo{width:100%;height:100%;object-fit:contain;display:block;border-radius:13px;background:#081326}
+    #friends .friend-photo[hidden]{display:none!important}
+    #friends .friend-photo-lock{color:var(--muted);font-weight:800;font-size:1rem}
+    #friends .friend-photo-lock[hidden]{display:none!important}
     #friends .friend-photo.rotate-photo{transform:rotate(90deg) scale(.78)}
     #friends .friend-card h3{margin:13px 0 8px;color:#FFFF00}
     #friends .friend-nickname{min-height:24px;margin:0;color:var(--cyan);font-weight:750}
@@ -646,13 +650,13 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
     @media(max-width:700px){#friends .friends-grid{grid-template-columns:minmax(0,1fr);gap:12px}}
   </style>
   <div class="friend-code-panel">
-    <label for="friendUniqueCode">🔒 Enter your unique code to reveal your nickname</label>
+    <label for="friendUniqueCode">🔒 Enter your unique code to unlock your photo and nickname</label>
     <form id="friendCodeForm">
       <input id="friendUniqueCode" type="password" autocomplete="off" placeholder="Enter unique code" aria-label="Unique friend code" required>
-      <button class="btn primary" type="submit">Reveal my nickname</button>
+      <button class="btn primary" type="submit">Unlock my profile</button>
     </form>
     <p class="friend-code-status" id="friendCodeStatus" role="status" aria-live="polite"></p>
-    <button class="btn secondary" id="friendCodeReset" type="button" hidden>Lock nicknames</button>
+    <button class="btn secondary" id="friendCodeReset" type="button" hidden>Lock all profiles</button>
   </div>
   <div class="friends-grid" id="friendsGrid"></div>
 <script>
@@ -684,28 +688,39 @@ const friendCodeInput=document.getElementById('friendUniqueCode');
 const friendCodeStatus=document.getElementById('friendCodeStatus');
 const friendCodeReset=document.getElementById('friendCodeReset');
 const nicknameElements=new Map();
+const photoElements=new Map();
+const photoLockElements=new Map();
 
 FRIEND_PROFILES.forEach(profile=>{
  const card=document.createElement('article');
  card.className='friend-card';
+ const photoWrap=document.createElement('div');
+ photoWrap.className='friend-photo-wrap';
+ const photoLock=document.createElement('div');
+ photoLock.className='friend-photo-lock';
+ photoLock.textContent='🔒 Photo locked';
  const photo=document.createElement('img');
  photo.className='friend-photo'+(profile.rotate?' rotate-photo':'');
  photo.alt=profile.name+' photo';
  photo.loading='lazy';
  photo.decoding='async';
+ photo.hidden=true;
  photo.onerror=()=>{
   photo.onerror=null;
   photo.src='https://raw.githubusercontent.com/BanadeshMalipatil/banadeshmalipatil.github.io/main/'+profile.image;
  };
  photo.src='/'+profile.image;
+ photoWrap.append(photoLock,photo);
  const heading=document.createElement('h3');
  heading.textContent=profile.name;
  const nickname=document.createElement('p');
  nickname.className='friend-nickname locked';
  nickname.textContent='🔒 Nickname locked';
- card.append(photo,heading,nickname);
+ card.append(photoWrap,heading,nickname);
  friendsGrid.appendChild(card);
  nicknameElements.set(profile.name,nickname);
+ photoElements.set(profile.name,photo);
+ photoLockElements.set(profile.name,photoLock);
 });
 
 function lockFriendNicknames(){
@@ -713,6 +728,8 @@ function lockFriendNicknames(){
   element.textContent='🔒 Nickname locked';
   element.classList.add('locked');
  });
+ photoElements.forEach(element=>{element.hidden=true;});
+ photoLockElements.forEach(element=>{element.hidden=false;});
  friendCodeInput.value='';
  friendCodeStatus.textContent='';
  friendCodeReset.hidden=true;
@@ -729,7 +746,9 @@ friendCodeForm.addEventListener('submit',event=>{
  const nickname=nicknameElements.get(profile.name);
  nickname.textContent=profile.nickname ? 'Nickname: '+profile.nickname : 'Nickname not added yet.';
  nickname.classList.remove('locked');
- friendCodeStatus.textContent='✅ '+profile.name+"'s nickname is unlocked.";
+ photoElements.get(profile.name).hidden=false;
+ photoLockElements.get(profile.name).hidden=true;
+ friendCodeStatus.textContent='✅ '+profile.name+"'s photo and nickname are unlocked.";
  friendCodeReset.hidden=false;
  friendCodeInput.value='';
 });
